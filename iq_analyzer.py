@@ -3,7 +3,7 @@ import struct
 
 
 
-def analyzer(iq_samples, sample_rate):    
+def iq_analyzer(iq_samples, sample_rate):    
     prev_theta = 0
     signal =[]
     analyzer_packet =[]

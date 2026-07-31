@@ -1,0 +1,60 @@
+✅ Version 1
+-------------------------
+BPSK Modulator
+RRC Pulse Shaping
+AWGN
+Doppler
+Matched Filter
+BPSK Demodulator
+
+
+✅ Version 2
+-------------------------
+Timing Offset
+Clock Recovery (Gardner)
+
+
+✅ Version 3
+-------------------------
+ISI
+Adaptive Equalizer
+
+
+✅ Version 4
+-------------------------
+FFT
+Waterfall
+Signal Analyzer
+
+
+✅ Version 5
+-------------------------
+QPSK Modulator
+QPSK Demodulator
+
+
+✅ Version 6 
+-------------------------
+Carrier Offset
+Carrier Recovery (Costas Loop)
+
+
+Version 7 (current state) | Last In Phase 1 
+-------------------------
+GMSK
+Modulator
+Demodulator
+
+
+Version 8
+-------------------------
+AGC
+DC Offset
+IQ Imbalance
+
+
+Version 9
+-------------------------
+Frame Synchronization
+Preamble Detection
+Packet Detection

@@ -1,0 +1,73 @@
+from Transmitter import Transmitter
+from ChannelSimulator import Channel
+from Receiver import Receiver
+from TraceLogger import TraceLogger
+from Analyzer import IQanalyzer
+
+# Version 6.3
+
+def simul_dsp():
+    sample_rate = 20000
+    modulation = "BPSK"
+
+    tx = Transmitter(sample_rate, modulation)
+    rx = Receiver(sample_rate, modulation)
+    analyzer = IQanalyzer(sample_rate)
+    #logger = TraceLogger()
+
+    # -------------------- Transmitter --------------------
+    
+    tx_result = tx.transmitter()
+
+    # ---------------------- Channel ----------------------
+    channel = Channel(tx_result["rrc_output"])
+
+    channel_result = channel.apply_channel(
+        sample_rate=20000,
+        doppler_hz=100,
+        snr_db=20
+    )
+
+    # ---------------------- Receiver ---------------------
+
+    rx_result = rx.receiver(channel_result["time_offset_samples"])
+
+    # ---------------------- Analysis ----------------------
+
+    waterfalls = {
+        "Transmitter Signal": analyzer.compute_waterfall(tx_result["rrc_output"]),
+
+        "After Doppler": analyzer.compute_waterfall(channel_result["doppler_rotated_samples"]),
+        "After Carrier Offset":analyzer.compute_waterfall(channel_result["carrier_offset_signal"]),
+        "After AWGN": analyzer.compute_waterfall(channel_result["noisy_samples"]),
+        "After ISI": analyzer.compute_waterfall(channel_result["isi_samples"]),
+        "After Timing Offset": analyzer.compute_waterfall(channel_result["time_offset_samples"]),
+
+        "After Doppler Correction": analyzer.compute_waterfall(rx_result["doppler_correction"]),
+        "After Receiver RRC Filter": analyzer.compute_waterfall(rx_result["rrc_output"]),
+    }
+
+    analyzer.display_waterfalls(waterfalls)
+
+
+    signals = {
+        "Transmitter Signal": tx_result["rrc_output"],
+
+        "After Doppler": channel_result["doppler_rotated_samples"],
+        "After Carrier Offset": channel_result["carrier_offset_signal"],
+        "After AWGN": channel_result["noisy_samples"],
+        "After ISI": channel_result["isi_samples"],
+        "After Timing Offset": channel_result["time_offset_samples"],
+
+        "After Doppler Correction": rx_result["doppler_correction"],
+        "After Receiver RRC Filter": rx_result["rrc_output"],
+    }
+
+    analyzer.display_eye_diagram(signals)
+    analyzer.display_spectrum(signals)
+    analyzer.display_constellation(signals)
+
+        
+
+#main
+simul_dsp()

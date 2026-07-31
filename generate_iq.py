@@ -11,7 +11,7 @@ def gererate_mock_iq_file(filename = "mock_dsatellite_signal.bin"
     total_sample = int (sample_rate * duration_sec)
 
     with open(filename, "wb") as f:
-        for n in range(total_sample):
+        for n in range(total_sample): #generate complex Sinusoid
             theta = 2.0 * math.pi * signal_freq * n / sample_rate
 
             i_val = math.cos(theta)

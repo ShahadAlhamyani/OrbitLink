@@ -1,0 +1,7 @@
+in AdaptiveEqualizer
+check 
+ # hypothetical it's from transmitter should be Preamble أو Training Sequence
+    original_symbols = np.array([
+        1, -1, 1, 1, -1, 1, -1, -1
+    ], dtype=float)
+
