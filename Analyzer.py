@@ -10,8 +10,8 @@ class IQanalyzer:
         self.sample_rate = sample_rate
 
 
-
-    def compute_waterfall(self, iq_samples, fft_size=64, overlap=32):
+# it was fft_size=64, overlap=32 for BPSK AND QPSK
+    def compute_waterfall(self, iq_samples, fft_size=8, overlap=4):
         num_samples = len(iq_samples)
         step = fft_size - overlap
         

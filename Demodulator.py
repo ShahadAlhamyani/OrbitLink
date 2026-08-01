@@ -45,14 +45,14 @@ class Demodulator:
             I = sample.real  # horizontal axis
             Q = sample.imag  # vertical axis 
 
-            #gray Coding
-            if I > 0 and Q > 0 :
+            #Gray mapping
+            if I > 0 and Q > 0 :    #1,1
                 self.extracted_bits.append ("00")
-            elif I < 0 and Q > 0 : 
+            elif I < 0 and Q > 0 :  #-1,1
                 self.extracted_bits.append ("01")
-            elif I < 0 and Q < 0 :
+            elif I < 0 and Q < 0 :  #-1,-1
                 self.extracted_bits.append ("11")
-            elif I > 0 and Q < 0 : 
+            elif I > 0 and Q < 0 :  #1,-1
                 self.extracted_bits.append ("10")
 
         return self.extracted_bits        

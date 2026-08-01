@@ -22,13 +22,29 @@ class Transmitter:
         mod = Modulator(data, self.modulation_type)
         iq = mod.modulate()
 
-        # Input : complex BPSK or QPSK symbols (I+jQ)
-        # Output: oversampled complex pulse-shaped IQ samples
-        rrc_output = rrc_filter(iq)
+
+        if self.modulation_type in ("BPSK", "QPSK"):
+
+            # Input : complex BPSK or QPSK symbols (I+jQ)
+            # Output: oversampled complex pulse-shaped IQ samples
+            rrc_output = rrc_filter(iq)
+            output = rrc_output
+
+        elif self.modulation_type == "GMSK":
+
+            # GMSK already performs its Gaussian filtering
+            # and frequency/phase modulation internally
+            output = iq    
+
+        
+        else:
+            raise ValueError(
+                f"Unsupported modulation type: {self.modulation_type}"
+            )    
         
 
         return {
         "iq":iq,
-        "rrc_output":rrc_output, 
+        "output":output, 
         }
 

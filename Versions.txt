@@ -33,13 +33,13 @@ QPSK Modulator
 QPSK Demodulator
 
 
-✅ Version 6 
+✅ Version 6 | only BPSK is working | need fix
 -------------------------
 Carrier Offset
 Carrier Recovery (Costas Loop)
 
 
-Version 7 (current state) | Last In Phase 1 
+✅ Version 7 | non | need fix
 -------------------------
 GMSK
 Modulator

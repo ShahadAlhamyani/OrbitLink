@@ -1,3 +1,5 @@
+from GMSK_Modulator import gmsk_modulator
+
 
 class Modulator:
     def __init__(self,bits, modulation_type="QPSK"):   
@@ -14,6 +16,9 @@ class Modulator:
         elif self.modulation_type == "QPSK":
             return self.QPSK_modulate()
         
+        elif self.modulation_type == "GMSK":
+           return gmsk_modulator(self.bits)
+
         else:
             raise ValueError(f"Unsupported modulation: {self.modulation_type}")
 
@@ -44,6 +49,7 @@ class Modulator:
                 b1 = (byte >> (7-bit)) & 1
                 b2 = (byte >> (6-bit)) & 1
 
+                #Gray mapping
                 if b1 == 0 and b2 == 0:
                     iq_samples.append(complex(1,1))
 
@@ -53,7 +59,7 @@ class Modulator:
                 elif b1 == 1 and b2 == 1:    
                     iq_samples.append(complex(-1,-1))
 
-                else:  
+                else: #b1 == 1   b2 == 0
                     iq_samples.append(complex(1,-1))  
    
         return iq_samples            
