@@ -1,4 +1,4 @@
-✅ Version 1
+✅ Version 1 (Verified)
 -------------------------
 BPSK Modulator
 RRC Pulse Shaping
@@ -8,7 +8,7 @@ Matched Filter
 BPSK Demodulator
 
 
-✅ Version 2
+✅ Version 2 (DUT)
 -------------------------
 Timing Offset
 Clock Recovery (Gardner)
@@ -16,36 +16,38 @@ Clock Recovery (Gardner)
 
 ✅ Version 3
 -------------------------
-ISI
-Adaptive Equalizer
+ISI (Verified)
+Adaptive Equalizer (skipped)
 
 
-✅ Version 4
+✅ Version 4 (Verified)
 -------------------------
 FFT
 Waterfall
 Signal Analyzer
 
 
-✅ Version 5
+✅ Version 5 (Verified)
 -------------------------
 QPSK Modulator
 QPSK Demodulator
 
 
-✅ Version 6 | only BPSK is working | need fix
+✅ Version 6 | (DUT)
 -------------------------
 Carrier Offset
-Carrier Recovery (Costas Loop)
+Carrier Recovery (Costas Loop) 
 
 
-✅ Version 7 | non | need fix
+✅ Version 7 | need fix
 -------------------------
 GMSK
 Modulator
 Demodulator
 
 
+
+Next Phase
 Version 8
 -------------------------
 AGC
