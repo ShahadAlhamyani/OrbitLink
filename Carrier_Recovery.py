@@ -1,7 +1,7 @@
 import numpy as np
 
 
-def carrier_recovery(iq_samples, modulation="BPSK"):
+def carrier_recovery(iq_samples, sample_rate, modulation="BPSK"):
 
     iq_samples = np.asarray(iq_samples, dtype=complex)
 
@@ -38,6 +38,9 @@ def carrier_recovery(iq_samples, modulation="BPSK"):
 
     # Because the signal was raised to M-th power
     estimated_frequency = phase_increment / M
+
+    print("Carrier Recovery estimated frequency:",
+      estimated_frequency * sample_rate / (2 * np.pi))
 
     # -------------------------------------------------
     # 4. Generate accumulated correction phase

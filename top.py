@@ -28,7 +28,7 @@ def bits_to_bytes(bits):
 
 def simul_dsp():
     sample_rate = 20000
-    modulation = "BPSK"
+    modulation = "QPSK"
 
     tx = Transmitter(sample_rate, modulation)
     rx = Receiver(sample_rate, modulation)

@@ -6,6 +6,7 @@ from Clock_Recovery import clock_recovery
 from Carrier_Recovery import carrier_recovery
 from Adaptive_Equalizer import AdaptiveEqualizer
 from Demodulator import Demodulator
+from phase_recovery import phase_recovery
 from GMSK_Deodulator import gmsk_demodulator
 
 
@@ -26,7 +27,7 @@ class Receiver:
         
         after_carrier_recovery = carrier_recovery(
             data,
-            # self.sample_rate,
+            self.sample_rate,
             # 4,
             self.demodulation_type
         )
@@ -37,11 +38,11 @@ class Receiver:
         # Output : Doppler-corrected complex IQ samples
         # ==================================================
 
-        after_dop_cor = doppler_correction(
-            self.sample_rate,
-            after_carrier_recovery,
-            100
-        )
+        # after_dop_cor = doppler_correction(
+        #     self.sample_rate,
+        #     after_carrier_recovery,
+        #     100
+        # )
 
 
         # ==================================================
@@ -56,12 +57,33 @@ class Receiver:
             # Output : Matched-filtered IQ samples
             # ==================================================
 
-            rx_rrc = rrc_filter(
-                after_dop_cor
+            rx_rrc = rrc_filter(after_carrier_recovery
+                # after_dop_cor
             )
 
             # RRC filter delay
             recovered_symbols = rx_rrc[32::4]
+
+
+        #     # --------------------------------
+        #     # 4. Phase Recovery | No need, it was a try to fix "Inject Carrier Offset" 
+        #     # --------------------------------
+
+        #     known_preamble_symbols = np.array([
+        #         1, -1, 1, -1,
+        #         1, -1, 1, -1,
+        #         1, -1, 1, -1,
+        #         1, -1, 1, -1,
+        #         1, -1, 1, -1,
+        #         1, -1, 1, -1,
+        #         1, -1, 1, -1,
+        #         1, -1, 1, -1
+        #     ])
+
+        #     after_phase_recovery = phase_recovery(
+        #         recovered_symbols,
+        #         known_preamble_symbols
+        # )
 
 
 

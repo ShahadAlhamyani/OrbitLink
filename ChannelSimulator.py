@@ -19,6 +19,31 @@ class Channel:
     def __init__(self, iq_samples):
         self.iq_samples = iq_samples
 
+
+    #check
+    def measure_frequency_offset(self, iq_samples, sample_rate):
+
+        iq_samples = np.asarray(iq_samples, dtype=complex)
+
+        phase_difference = np.angle(
+            iq_samples[1:] * np.conj(iq_samples[:-1])
+        )
+
+        mean_phase = np.angle(
+            np.mean(np.exp(1j * phase_difference))
+        )
+
+        measured = (
+            mean_phase *
+            sample_rate /
+            (2 * np.pi)
+        )
+
+        return measured   
+
+
+     
+
     def inject_doppler(self, sample_rate = 20000, doppler_hz=100):
         doppler_rotated_samples = []
         doppler_packet = []
@@ -39,6 +64,7 @@ class Channel:
         return { "doppler_rotated_samples":doppler_rotated_samples,
                 "doppler_packet":doppler_packet}
 
+    
 
     
 
@@ -102,7 +128,7 @@ class Channel:
 
 
 
-    def inject_carrier_offset(self, iq_samples, sample_rate, carrier_offset):
+    def inject_carrier_offset(self, iq_samples, sample_rate, carrier_offset=25):
 
         n = np.arange(len(iq_samples))
 
@@ -110,28 +136,6 @@ class Channel:
 
         carrier_offset_signal = iq_samples * np.exp(1j * phase)
 
-        
-        #test
-        original = iq_samples
-        offset = carrier_offset_signal
-
-        phase_difference = np.angle(
-            offset[1:] *
-            np.conj(offset[:-1])
-        )
-
-        mean_phase = np.angle(
-            np.mean(np.exp(1j * phase_difference))
-        )
-
-        measured = (
-            mean_phase *
-            sample_rate /
-            (2 * np.pi)
-        )
-
-        print("Measured injected offset:", measured)
-        #end test
 
         return {
                     "carrier_offset_signal": carrier_offset_signal
@@ -174,7 +178,7 @@ class Channel:
 
   
 
-    def apply_channel(self, sample_rate=20000, doppler_hz=100, snr_db=20, carrier_offset=50):
+    def apply_channel(self, sample_rate=20000, doppler_hz=100, snr_db=20, carrier_offset=25):
 
         # Step 1 : Inject Doppler
         doppler_result = self.inject_doppler(
@@ -195,8 +199,8 @@ class Channel:
 
 
         # Step 3 Inject ISI
-        isi_result = self.inject_isi(
-            noisy_samples
+        isi_result = self.inject_isi(doppler_samples
+            # noisy_samples
         )
 
         isi_samples = isi_result["received"]
@@ -204,6 +208,7 @@ class Channel:
 
         # Step 4 : Inject Carrier Offset
         carrier_offset_result = self.inject_carrier_offset(
+            # isi_samples,
             isi_samples,
             sample_rate=sample_rate,
             carrier_offset=carrier_offset
@@ -220,18 +225,40 @@ class Channel:
         time_offset_sample = timing_offset_result["time_offset_samples"]
 
 
+
+        print("After Doppler:", self.measure_frequency_offset(
+            doppler_samples,
+            sample_rate
+        ))
+
+        # print("After AWGN:", self.measure_frequency_offset(
+        #     noisy_samples,
+        #     sample_rate
+        # ))
+
+        # print("After ISI:", self.measure_frequency_offset(
+        #     isi_samples,
+        #     sample_rate
+        # ))
+
+        print("After Carrier Offset:", self.measure_frequency_offset(
+            carrier_offset_signal,
+            sample_rate
+        ))
+
+
         return {  
         "doppler_rotated_samples": doppler_samples,
-        "noisy_samples": noisy_samples,
-        "isi_samples": isi_samples,
+        # "noisy_samples": noisy_samples,
+        # "isi_samples": isi_samples,
         "carrier_offset_signal": carrier_offset_signal,
         "time_offset_samples": time_offset_sample,
         
 
         #trace        
         "doppler_packet": doppler_result["doppler_packet"],
-        "inject_awgn_packet": awgn_result["inject_awgn_packet"],
-        "isi_packet": isi_result["isi_packet"],
+        # "inject_awgn_packet": awgn_result["inject_awgn_packet"],
+        # "isi_packet": isi_result["isi_packet"],
         "time_offset_samples": timing_offset_result["time_offset_samples"],
         }
 

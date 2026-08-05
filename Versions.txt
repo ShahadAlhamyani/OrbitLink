@@ -2,7 +2,7 @@
 -------------------------
 BPSK Modulator
 RRC Pulse Shaping
-AWGN
+AWGN (stand alone (Verified), combined it's a disaster)
 Doppler
 Matched Filter
 BPSK Demodulator
@@ -33,7 +33,7 @@ QPSK Modulator
 QPSK Demodulator
 
 
-✅ Version 6 | (DUT)
+✅ Version 6 | (Verified)
 -------------------------
 Carrier Offset
 Carrier Recovery (Costas Loop) 
