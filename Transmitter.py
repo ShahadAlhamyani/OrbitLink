@@ -13,9 +13,12 @@ class Transmitter:
 
     def transmitter(self):
 
+
+
         # Input : Hex string stored in a text file
         # Output: bytes     
         data = read_stream_file("hex_stream.txt")
+        
 
         # Input : bytes
         # Output: complex BPSK or QPSK symbols (I+jQ)
@@ -41,9 +44,10 @@ class Transmitter:
             raise ValueError(
                 f"Unsupported modulation type: {self.modulation_type}"
             )    
-        
+
 
         return {
+        "data":data,    
         "iq":iq,
         "output":output, 
         }

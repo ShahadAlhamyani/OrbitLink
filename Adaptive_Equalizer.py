@@ -1,47 +1,39 @@
-import math
-import numpy as np 
+import numpy as np
 
-# using LMS
 
-def AdaptiveEqualizer(received_symbols):
+def AdaptiveEqualizer(received_symbols, desired_symbols):
 
-    # hypothetical it's from transmitter
-    original_symbols = np.array([
-        1, -1, 1, 1, -1, 1, -1, -1
-    ], dtype=float)
+    num_taps = 3
 
-    #whseights = [1.0, 0.5, 0.2]
-    weights = np.array([0.0, 1.0, 0.0], dtype=float)
+    # Center tap initialization
+    weights = np.zeros(num_taps, dtype=complex)
+    weights[1] = 1.0
 
-    #it controls the speed of Learning Rate
     mu = 0.02
 
     outputs = []
 
-    #number of repetitons
-    n = min(len(received_symbols)-2, len(original_symbols))
+    for k in range(1, len(received_symbols) - 1):
 
-    for k in range(n):
+        # [x[k-1], x[k], x[k+1]]
+        window = np.array(
+            received_symbols[k-1:k+2],
+            dtype=complex
+        )
 
-        #Sliding Window
-        window = np.array(received_symbols[k:k+3], dtype=complex)
+        # Equalizer output
+        output = np.dot(
+            np.conj(weights),
+            window
+        )
 
-        #Equalized FIR output = w0*x0 + w1*x1 + w2*x2
-        output = np.dot(weights, window)
-        desired = original_symbols[k]
+        desired = desired_symbols[k]
 
-        # Compute the error between the desired symbol and the Equalizer output.
-        error = desired - output 
+        error = desired - output
 
-        #fix and update weights
-        delta_weights = mu * error * window
-        weights = weights + delta_weights
-        
+        # LMS update
+        weights += mu * np.conj(error) * window
+
         outputs.append(output)
 
-    return np.array(outputs)    
-
-    # return {
-    #     "equalized": outputs,
-    #     # "weights": weights
-    # }
+    return np.array(outputs), weights

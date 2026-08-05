@@ -80,7 +80,8 @@ class Channel:
 
             #Channel Coefficients represent Channel Impulse Response
             if taps is None:
-                taps = [1.0, 0.5, 0.2]
+                taps = [1.0, 0.5, 0.2] #this tap make changes but not too strong to affect the bit decision
+                #taps = [1.0, -1.5, 1.0]
 
             #Convolution , mode same so it won't increment samples number
             received = np.convolve(iq_samples, taps, mode="same")
@@ -109,9 +110,32 @@ class Channel:
 
         carrier_offset_signal = iq_samples * np.exp(1j * phase)
 
+        
+        #test
+        original = iq_samples
+        offset = carrier_offset_signal
+
+        phase_difference = np.angle(
+            offset[1:] *
+            np.conj(offset[:-1])
+        )
+
+        mean_phase = np.angle(
+            np.mean(np.exp(1j * phase_difference))
+        )
+
+        measured = (
+            mean_phase *
+            sample_rate /
+            (2 * np.pi)
+        )
+
+        print("Measured injected offset:", measured)
+        #end test
+
         return {
-            "carrier_offset_signal": carrier_offset_signal
-        }
+                    "carrier_offset_signal": carrier_offset_signal
+                }
 
 
 
@@ -200,8 +224,9 @@ class Channel:
         "doppler_rotated_samples": doppler_samples,
         "noisy_samples": noisy_samples,
         "isi_samples": isi_samples,
-        "time_offset_samples": time_offset_sample,
         "carrier_offset_signal": carrier_offset_signal,
+        "time_offset_samples": time_offset_sample,
+        
 
         #trace        
         "doppler_packet": doppler_result["doppler_packet"],

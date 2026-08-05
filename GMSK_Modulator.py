@@ -27,7 +27,7 @@ def gmsk_modulator(bits):
 
     # Parameters
     h = 0.5
-    symbol_rate = 1000
+    symbol_rate = 10
     samples_per_symbol = 4
 
     sample_rate = symbol_rate * samples_per_symbol
@@ -76,6 +76,7 @@ def gmsk_modulator(bits):
     # 4. Frequency Deviation
     # ------------------------------------------------
 
+    # the amount of change of frequency around the carrier wave
     delta_f = h * symbol_rate / 2
 
     frequency = []

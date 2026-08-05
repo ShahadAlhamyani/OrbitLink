@@ -70,4 +70,5 @@ def gmsk_demodulator(iq_samples):
         else:
             bits.append(0)
 
-    return np.array(bits)
+    #return np.array(bits)
+    return [str(bit) for bit in bits]

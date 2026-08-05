@@ -1,40 +1,59 @@
 import numpy as np
 
 
-def carrier_recovery(rotated_iq):
+def carrier_recovery(iq_samples, modulation="BPSK"):
 
-    Kp = 0.1
-    Ki = 0.001
+    iq_samples = np.asarray(iq_samples, dtype=complex)
 
-    phase = 0.0
-    freq = 0.0
+    # -------------------------------------------------
+    # 1. Select M-th power according to modulation
+    # -------------------------------------------------
 
-    corrected_iq = []
+    if modulation == "BPSK":
+        M = 2
 
-    #using Costas Loop
-    for n in range(len(rotated_iq)):
+    elif modulation == "QPSK":
+        M = 4
 
-        # NCO
-        nco = np.exp(-1j * phase)
+    else:
+        raise ValueError("Only BPSK and QPSK are supported")
 
-        # Mixer
-        mixed = rotated_iq[n] * nco
+    # -------------------------------------------------
+    # 2. Remove the modulation
+    # -------------------------------------------------
 
-        # I/Q
-        I = mixed.real
-        Q = mixed.imag
+    powered = iq_samples ** M
 
-        # Phase Detector
-        error = I * np.sign(Q) - Q * np.sign(I)
+    # -------------------------------------------------
+    # 3. Estimate carrier frequency
+    # -------------------------------------------------
 
-        # PI Loop Filter
-        freq += Ki * error
-        correction = Kp * error + freq
+    phase_difference = (
+        powered[1:] * np.conj(powered[:-1])
+    )
 
-        # Update phase
-        phase += correction
+    phase_increment = np.angle(
+        np.mean(phase_difference)
+    )
 
-        # Save corrected sample
-        corrected_iq.append(mixed)
+    # Because the signal was raised to M-th power
+    estimated_frequency = phase_increment / M
 
-    return np.array(corrected_iq)
+    # -------------------------------------------------
+    # 4. Generate accumulated correction phase
+    # -------------------------------------------------
+
+    n = np.arange(len(iq_samples))
+
+    correction_phase = estimated_frequency * n
+
+    # -------------------------------------------------
+    # 5. Correct carrier frequency offset
+    # -------------------------------------------------
+
+    corrected_iq = (
+        iq_samples *
+        np.exp(-1j * correction_phase)
+    )
+
+    return corrected_iq

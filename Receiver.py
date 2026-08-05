@@ -1,9 +1,10 @@
-from iq_analyzer import iq_analyzer
+import numpy as np
+
 from Doppler_Correction import doppler_correction
 from RX_RRC import rrc_filter
 from Clock_Recovery import clock_recovery
-from Adaptive_Equalizer import AdaptiveEqualizer
 from Carrier_Recovery import carrier_recovery
+from Adaptive_Equalizer import AdaptiveEqualizer
 from Demodulator import Demodulator
 from GMSK_Deodulator import gmsk_demodulator
 
@@ -14,88 +15,163 @@ class Receiver:
         self.sample_rate = sample_rate
         self.demodulation_type = demodulation_type
 
-
     def receiver(self, data):
 
-        # Input : received complex IQ samples
-        # Output: Doppler-corrected complex IQ samples
+
+        # ==================================================
+        # 1. Carrier Recovery
+        # Input  : Doppler-corrected complex IQ samples
+        # Output : Carrier-corrected complex IQ samples
+        # ==================================================
+        
+        after_carrier_recovery = carrier_recovery(
+            data,
+            # self.sample_rate,
+            # 4,
+            self.demodulation_type
+        )
+
+        # ==================================================
+        # 2. Doppler Correction
+        # Input  : received complex IQ samples
+        # Output : Doppler-corrected complex IQ samples
+        # ==================================================
+
         after_dop_cor = doppler_correction(
             self.sample_rate,
-            data,
+            after_carrier_recovery,
             100
         )
 
-        # Input : Doppler-corrected complex IQ samples
-        # Output: Carrier-corrected complex IQ samples
-        after_carrier_recovery = carrier_recovery(
-            after_dop_cor
-        )
 
+        # ==================================================
+        # BPSK / QPSK
+        # ==================================================
 
         if self.demodulation_type in ("BPSK", "QPSK"):
 
-            # Input : Carrier-corrected complex IQ samples
-            # Output: matched-filtered complex IQ samples
+            # ==================================================
+            # 3. RX RRC
+            # Input  : Carrier-corrected IQ samples
+            # Output : Matched-filtered IQ samples
+            # ==================================================
+
             rx_rrc = rrc_filter(
-                after_carrier_recovery
+                after_dop_cor
             )
 
-            output = rx_rrc
-
-            # Input : matched-filtered complex IQ samples
-            # Output: recovered complex symbols
-            recovered_symbols = clock_recovery(
-                output,
-                4
-            )
+            # RRC filter delay
+            recovered_symbols = rx_rrc[32::4]
 
 
-        elif self.demodulation_type == "GMSK":
 
-            # GMSK does not use RRC
-            # Input : Carrier-corrected complex IQ samples
-            # Output: complex GMSK IQ samples
-            rx_rrc = None
+            # # ==================================================
+            # # 4. Desired / Reference Symbols
+            # # ==================================================
 
-            output = after_carrier_recovery
+            # original_data = bytes.fromhex(
+            #     "AA AA AA AA 0C 1A C0 2F 00 07"
+            # )
 
-            # GMSK demodulator performs symbol timing internally
-            recovered_symbols = output
+            # original_bits = []
+
+            # for byte in original_data:
+            #     for bit in f"{byte:08b}":
+            #         original_bits.append(int(bit))
+
+            # desired_symbols = np.array(
+            #     [
+            #         1 if bit == 1 else -1
+            #         for bit in original_bits
+            #     ],
+            #     dtype=complex
+            # )
 
 
-        # Input : recovered complex symbols
-        # Output: equalized complex symbols
-        equalized_symbols = AdaptiveEqualizer(
-            recovered_symbols
-        )
+            # # ==================================================
+            # # 5. Adaptive Equalizer
+            # # Input  : ISI-distorted symbols
+            # # Output : Equalized symbols
+            # # ==================================================
+
+            # print("First 20 received symbols:")
+
+            # for i, s in enumerate(recovered_symbols[:20]):
+            #     print(i, s)
+
+            # print("\nFirst 20 desired symbols:")
+
+            # for i, s in enumerate(desired_symbols[:20]):
+            #     print(i, s)
 
 
-        if self.demodulation_type in ("BPSK", "QPSK"):
 
-            # Input : equalized complex BPSK/QPSK symbols
-            # Output: bits
+            # equalized_symbols, weights = AdaptiveEqualizer(
+            #     recovered_symbols,
+            #     desired_symbols
+            # )
+
+
+
+            # print("Final weights:", weights)
+            # print("Equalized length:", len(equalized_symbols))
+
+            # print("First 20 equalized symbols:")
+            # for i, s in enumerate(equalized_symbols[:20]):
+            #     print(i, s)
+
+
+
+        #     # ==================================================
+        #     # 4. Clock Recovery
+        #     # Input  : 4 samples/symbol
+        #     # Output : 1 symbol/sample
+        #     # ==================================================
+
+        #     recovered_symbols = clock_recovery(
+        #         rx_rrc,
+        #         4
+        #     )
+
+
+            # ==================================================
+            # 6. Demodulation
+            # Input  : recovered symbols
+            # Output : bits
+            # ==================================================
+
             demod = Demodulator(
-                equalized_symbols,
+                recovered_symbols,
                 self.demodulation_type
             )
 
             bits = demod.demodulate()
 
+        # else:
+        #     equalized_symbols = None
+        #     weights = None
+        #     bits = []
+        # # ==================================================
+        # # GMSK
+        # # ==================================================
 
-        elif self.demodulation_type == "GMSK":
+        # elif self.demodulation_type == "GMSK":
 
-            # Input : equalized complex GMSK IQ samples
-            # Output: bits
-            bits = gmsk_demodulator(
-                equalized_symbols
-            )
+        #     rx_rrc = None
+
+        #     recovered_symbols = None
+
+        #     bits = gmsk_demodulator(
+        #         after_carrier_recovery
+        #     )
 
 
         return {
-            "doppler_correction": after_dop_cor,
-            "carrier_recovery": after_carrier_recovery,
+            # "doppler_correction": after_dop_cor,
+            # "carrier_recovery": after_carrier_recovery,
             "rrc_output": rx_rrc,
-            "recovered_symbols": recovered_symbols,
-            "equalized_symbols": equalized_symbols,
+            # "recovered_symbols": recovered_symbols,
+            # "equalized_symbols": equalized_symbols,
+            # "equalizer_weights": weights,
             "bits": bits,
         }

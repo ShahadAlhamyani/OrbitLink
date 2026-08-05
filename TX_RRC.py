@@ -4,8 +4,11 @@ from commpy.filters import rrcosfilter
 def rrc_filter(symbols):
     upsampled = upsample(symbols, samples_per_symbol=4)
 
+    # Padding for filter settling
+    upsampled.extend([0] * 32)
+
     t, rrc = rrcosfilter(
-        N=33,
+        N=33, #coefficient
         alpha=0.35,
         Ts=1,
         Fs=4
