@@ -5,3 +5,5 @@ check
         1, -1, 1, 1, -1, 1, -1, -1
     ], dtype=float)
 
+we aren't using AdaptiveEqualizer anymore casue of this issue 
+and the isi effect is little

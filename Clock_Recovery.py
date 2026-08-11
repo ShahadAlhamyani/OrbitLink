@@ -1,4 +1,6 @@
 import math
+import numpy as np
+
 
 # example
 iq_samples = [
@@ -33,18 +35,19 @@ def linear_interpolation(samples, position):
     return (1 - fraction) * current + fraction * next_sample
 
 
+
 def clock_recovery(samples, samples_per_symbol=4):
 
-    gain = 0.02
+    gain = 0.002
     mu = 0.0
 
-    pointer = samples_per_symbol
+    pointer = 2
     half = samples_per_symbol // 2
 
     recovered_samples = []
+    debug = []
 
     while pointer < len(samples):
-
 
         # finding fractional position (by mu)
         previous_position = pointer - samples_per_symbol + mu
@@ -57,41 +60,66 @@ def clock_recovery(samples, samples_per_symbol=4):
         current  = linear_interpolation(samples, current_position)
 
         # Gardner Timing Error Detector
-        # error = middle * (previous - current)
-        
         error = (
-        middle.real * (previous.real - current.real) +
-        middle.imag * (previous.imag - current.imag)
+            middle.real * (previous.real - current.real)
+            +
+            middle.imag * (previous.imag - current.imag)
         )
+        # error = middle.real * (previous.real - current.real)
 
         # control where inside the symbol
         mu += gain * error
 
+        # normalization
+        if mu >= 0.5:
+            pointer += 1
+            mu -= 1.0
+        elif mu < -0.5:
+            pointer -= 1
+            mu += 1.0
+
+        # control which symbol
+        pointer += samples_per_symbol
+
         recovered_samples.append(current)
 
-        # control which symbol 
-        pointer += samples_per_symbol
-        
-        # print(f"""
-        # Pointer      = {pointer}
-        # Mu           = {mu:.5f}
+        debug.append({
+            "index": len(recovered_samples) - 1,
+            "pointer": pointer,
+            "mu": mu,
+            "current_position": current_position,
+            "error": error,
+            "current": current
+        })
 
-        # Previous Pos = {previous_position:.3f}
-        # Middle Pos   = {middle_position:.3f}
-        # Current Pos  = {current_position:.3f}
-
-        # Previous     = {previous:.3f}
-        # Middle       = {middle:.3f}
-        # Current      = {current:.3f}
-
-        # Error        = {error:.5f}
-        # ----------------------------------------
-        # """)
-
-    return recovered_samples
+    return recovered_samples, debug
 
 
-recovered = clock_recovery(iq_samples)
 
-# print("\nRecovered Samples:")
-# print(recovered)
+recovered_symbols, debug = clock_recovery(iq_samples)
+
+# print("\n========== FIRST 10 ==========")
+
+# for d in debug[:10]:
+#     print(
+#         f"RX[{d['index']:02d}] "
+#         f"pointer={d['pointer']:3d} "
+#         f"mu={d['mu']:+.6f} "
+#         f"position={d['current_position']:+.6f} "
+#         f"error={d['error']:+.6f}"
+#     )
+
+# print("\n========== LAST 10 ==========")
+
+# for d in debug[-10:]:
+#     print(
+#         f"RX[{d['index']:02d}] "
+#         f"pointer={d['pointer']:3d} "
+#         f"mu={d['mu']:+.6f} "
+#         f"position={d['current_position']:+.6f} "
+#         f"error={d['error']:+.6f}"
+#     )
+
+# print("\nRecovered:", len(recovered_symbols))
+
+# recovered = clock_recovery(iq_samples)

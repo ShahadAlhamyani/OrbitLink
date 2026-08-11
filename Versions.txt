@@ -8,7 +8,7 @@ Matched Filter
 BPSK Demodulator
 
 
-✅ Version 2 (DUT)
+✅ Version 2 (Verified)
 -------------------------
 Timing Offset
 Clock Recovery (Gardner)

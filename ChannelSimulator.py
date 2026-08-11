@@ -226,10 +226,10 @@ class Channel:
 
 
 
-        print("After Doppler:", self.measure_frequency_offset(
-            doppler_samples,
-            sample_rate
-        ))
+        # print("After Doppler:", self.measure_frequency_offset(
+        #     doppler_samples,
+        #     sample_rate
+        # ))
 
         # print("After AWGN:", self.measure_frequency_offset(
         #     noisy_samples,
@@ -241,16 +241,16 @@ class Channel:
         #     sample_rate
         # ))
 
-        print("After Carrier Offset:", self.measure_frequency_offset(
-            carrier_offset_signal,
-            sample_rate
-        ))
+        # print("After Carrier Offset:", self.measure_frequency_offset(
+        #     carrier_offset_signal,
+        #     sample_rate
+        # ))
 
 
         return {  
         "doppler_rotated_samples": doppler_samples,
         # "noisy_samples": noisy_samples,
-        # "isi_samples": isi_samples,
+        "isi_samples": isi_samples,
         "carrier_offset_signal": carrier_offset_signal,
         "time_offset_samples": time_offset_sample,
         
@@ -258,7 +258,7 @@ class Channel:
         #trace        
         "doppler_packet": doppler_result["doppler_packet"],
         # "inject_awgn_packet": awgn_result["inject_awgn_packet"],
-        # "isi_packet": isi_result["isi_packet"],
+        "isi_packet": isi_result["isi_packet"],
         "time_offset_samples": timing_offset_result["time_offset_samples"],
         }
 
