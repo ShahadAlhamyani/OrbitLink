@@ -23,15 +23,18 @@ def carrier_recovery(iq_samples, sample_rate, modulation="BPSK"):
     # -------------------------------------------------
     # 2. Remove the modulation (Safe normalization)
     # -------------------------------------------------
+    
+    # the phase calculation should be based on sample direction not amplitude
 
+    # so this part gives u the (Phase therefore Direction) not Phase and Amplitude cause it could affect the result
     mag = np.abs(iq_samples)
     safe_mag = np.where(mag == 0, 1e-12, mag)
     normalized_iq = iq_samples / safe_mag
-
+   
     powered = normalized_iq ** M
 
     # -------------------------------------------------
-    # 3. Estimate carrier frequency (Magnitude Weighted)
+    # 3. Estimate carrier frequency from normalized phase direction
     # -------------------------------------------------
 
     phase_difference = (
