@@ -52,7 +52,7 @@ class Receiver:
             )
 
             # RRC filter delay
-            filtered_signal = rx_rrc[32:]
+            filtered_signal = rx_rrc [32:]
             # filtered_signal = rx_rrc[32::4]
             
 

@@ -1,0 +1,26 @@
+{
+  "100": {
+    "name": "HOUSEKEEPING",
+    "types": [{
+        "name": "Temperature",
+        "offset": 0,
+        "length":16
+        },
+        {
+        "name":"Battery Voltage",
+        "offset": 16,
+        "length":16
+        },
+        {  
+        "name":"Battery Current",
+        "offset": 32,
+        "length":16
+        },
+        {  
+        "name":"CPU Load",
+        "offset": 48,
+        "length":8
+        }
+      ]
+  }
+}

@@ -8,55 +8,96 @@ Matched Filter
 BPSK Demodulator
 
 
-✅ Version 2 (Verified)
+✅ Version 1.2 (Verified)
 -------------------------
 Timing Offset
 Clock Recovery (Gardner)
 
 
-✅ Version 3
+✅ Version 1.3
 -------------------------
 ISI (Verified)
 Adaptive Equalizer (skipped)
 
 
-✅ Version 4 (Verified)
+✅ Version 1.4 (Verified)
 -------------------------
 FFT
 Waterfall
 Signal Analyzer
 
 
-✅ Version 5 (Verified)
+✅ Version 1.5 (Verified)
 -------------------------
 QPSK Modulator
 QPSK Demodulator
 
 
-✅ Version 6 | (Verified)
+✅ Version 1.6 | (Verified)
 -------------------------
 Carrier Offset
 Carrier Recovery (Costas Loop) 
 
 
-✅ Version 7 | need fix
+✅ Version 1.7 | need fix
 -------------------------
 GMSK
 Modulator
 Demodulator
 
 
-
-Next Phase
-Version 8
+Next Versions
 -------------------------
 AGC
 DC Offset
 IQ Imbalance
 
 
-Version 9
 -------------------------
-Frame Synchronization
-Preamble Detection
-Packet Detection
+-------------------------
+-------------------------
+
+
+
+✅ Version 2
+-------------------------
+TM Header parsing
+Data Field Status
+FHP
+Space Packet parsing
+
+
+✅ Version 2.2
+-------------------------
+APID mapping file
+
+
+✅ Version 2.3
+-------------------------
+Multiple packets loop
+
+
+✅ Version 2.4
+-------------------------
+CRC/FECF validation
+
+
+✅ Version 2.5
+-------------------------
+Virtual Channels
+VCID handling
+
+
+✅ Version 2.6
+-------------------------
+ASM Detection 
+CADU synchronization
+
+
+Next Versions 
+-------------------------
+under process
+
+Version 2.7
+-------------------------
+DSP integration

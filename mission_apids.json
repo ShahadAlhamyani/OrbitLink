@@ -1,0 +1,66 @@
+{
+    "100": {
+        "name": "HOUSEKEEPING",
+        "type": "telemetry",
+        "fields": {
+            "battery_temperature": {
+                "offset": 0,
+                "length": 1,
+                "type": "uint8",
+                "unit": "C"
+            },
+            "cpu_usage": {
+                "offset": 1,
+                "length": 1,
+                "type": "uint8",
+                "unit": "%"
+            },
+            "battery_voltage": {
+                "offset": 2,
+                "length": 2,
+                "type": "uint16",
+                "unit": "V"
+            }
+        }
+    },
+
+
+    
+    "200": {
+        "name": "PAYLOAD",
+        "type": "telemetry",
+        "fields": {
+            "light_intensity": {
+                "offset": 0,
+                "length": 2,
+                "type": "uint16",
+                "unit": "lux"
+            },
+            "sensor_status": {
+                "offset": 2,
+                "length": 1,
+                "type": "uint8",
+                "unit": ""
+            }
+        }
+    },
+
+    "300": {
+        "name": "ATTITUDE",
+        "type": "telemetry",
+        "fields": {
+            "roll": {
+                "offset": 0,
+                "length": 1,
+                "type": "int8",
+                "unit": "deg"
+            },
+            "pitch": {
+                "offset": 1,
+                "length": 1,
+                "type": "int8",
+                "unit": "deg"
+            }
+        }
+    }
+}
