@@ -2,51 +2,52 @@ from Transfer_frame import Transfer
 
 
 def detect_ASM(stream):
-
     ASM = bytes.fromhex("1A CF FC 1D")
+    cadu_len = 42 #based on ccsds cadu length should be fixed
+    i = 0
+    frames = []
 
-    i=0
-    position = None
+    # Loop through the stream to find all CADU frames
+    while i + cadu_len <= len(stream):
 
-    while i+4 <= len(stream):
-        if stream[i:i+4] == ASM:
+        # Check if the 4 bytes of income stream match the ASM pattern
+        if stream[i : i + 4] == ASM:
             print("===============================")
-            print("         ASM FOUND              ")
+            print("         ASM FOUND             ")
             print("===============================")
+
             position = i
-            break
-        i+=1
+            cadu = stream[position : position + cadu_len]
+            frame = cadu[4:]  # Extract TM Frame (remove ASM)
 
-    if position is None:
+            print("       Frame was sent      ")
+            Transfer(frame)
+
+            #debug
+            print("ASM position:", position)
+            print("CADU start:", position)
+            print("CADU end:", position + cadu_len)
+
+            # Check if the next 4 bytes after this CADU match ASM
+            next_sync = position + cadu_len # from position cause it includ ASM
+            if stream[next_sync : next_sync + 4] == ASM:
+                print("synchronized SYNC LOCKED")
+            else:
+                print("no synchronization")
+
+            frames.append(frame)
+
+            # Jump to the start of the next CADU
+            i = position + cadu_len
+        else:
+            # Move to the next byte if ASM is not found
+            i += 1
+
+    if not frames:
         print("ASM NOT FOUND")
         return None
 
-
-    # it should not be fixd 42 it should be determaind from APID 
-    # where it reads packet length
-
-    cadu = stream[position:position+42]    
-    frame = cadu[4:]
-    print("       Frame was send      ")
-    transfer = Transfer(frame)
-    print("ASM position:", position)
-    print("CADU start:", position)
-    print("CADU end:", position + 42)
-
-
-    
-
-    syn_check = position+len(cadu)
-
-    if stream[syn_check:syn_check+4] == ASM:
-        print("synchronized SYNC LOCKED")
-    else:
-        print("no synchronization")    
-
-    return {"frame":frame}       
-
-
-
+    return frames
 
 
 # stream = bytes.fromhex(

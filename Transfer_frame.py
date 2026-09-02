@@ -1,50 +1,17 @@
 from packet_parser import parse_space_packet
 from crc import crc16
 
-
+packet_buffer = b""
 
 def Transfer(frame):
+
+    global packet_buffer
 
     #TM
     Primary_header = int.from_bytes(frame[0:6], "big")
     data_field = frame[6:-2]
     #OCF | operational control field optional
     CRC = frame[-2:]
-
-# ################
-
-#     offset = 0
-#     counter = 1
-
-#     for i in range(3): 
-
-#         packet = data_field[offset:]#from the start
-
-#         if len(packet) < 6:
-#             print("Invalid Space Packet Header")
-#             break
-
-#         packet_header = int.from_bytes(packet[0:6], "big")
-
-#         packet_length = packet_header & 0xFFFF
-#         total_length = packet_length + 7
-
-#         print("===============================")
-#         print(f"       SPACE PACKET #{counter}")
-#         print("===============================")
-#         counter += 1
-
-#         if len(packet) < total_length:
-#             print("Incomplete Space Packet")
-#             break
-
-#         space_packet = packet[:total_length]
-
-#         print(f"Packet {i + 1}: {space_packet.hex()}")
-
-#         offset += total_length
-#         result = parse_space_packet(space_packet)
-# ##########################
 
 
     # Primary_header #
@@ -60,12 +27,15 @@ def Transfer(frame):
     channel = virtual_channel(VCID)
 
 
-    # data_status split it
+    # data_status 
     secondary_flag_header = (data_status >> 15) & 0b1
     synchronization_flag  = (data_status >> 14) & 0b1 
     packet_order_flag     = (data_status >> 13) & 0b1
     segment_length_ID     = (data_status >> 11) & 0b11
     first_header_pointer  = data_status & 0x7FF
+
+
+    # print ---------------
 
     print("===============================")
     print("         TM FRAME              ")
@@ -84,96 +54,105 @@ def Transfer(frame):
     print(f"segment_length_ID is      :{segment_length_ID    }")
     print(f"first_header_pointer is   :{first_header_pointer }")
 
+
+    # validate frame---------------
     
-    # data_field #
-    # the < is special way of CCSDS for FHP and there are other cases  like =
-    
-    # position = first_header_pointer
-    # counter = 1
-    # while position < len(data_field):
-        
-    #     print("===============================")
-    #     print(f"       SPACE PACKET #{counter}")
-    #     print("===============================")
-    #     # counter += 1
-    #     space_packet = data_field[position:]
-    #     result = parse_space_packet(space_packet)
-
-    #     if result is None:
-    #         break
-
-    #     packet_total_length = 6 + result["packet_data_length"]
-    #     position += packet_total_length
-    #     counter += 1
+    if not validate_frame(frame):
+        print("[ERROR] Frame is corrupted! Frame dropped and buffer cleared.")
+        packet_buffer = b""  
+        return {
+            "first_header_pointer": first_header_pointer,
+            "data_field": data_field,
+            "valid": False
+        }
 
 
-################
+    # buffer logic ------------
 
-    offset = 0
-    counter = 1
 
-    for i in range(3): 
+    # FHP is only used to locate the FIRST packet | it does NOT determine packet length
+    offset = first_header_pointer
 
-        packet = data_field[offset:]#from the start
+    if packet_buffer:
 
-        if len(packet) < 6:
-            print("Invalid Space Packet Header")
+        # This means that the entire frame does not contain the beginning of any new packet
+        # all its contents are simply a continuation and completion of the previous packet 
+        # (and it will continue in the buffer awaiting the next frame
+
+        # offset here point to FHP and it means that this frame contains no new packet
+        if offset == 2047: # based on ccsds 2047 means this frame is a completion of the previous packet
+            packet_buffer += data_field 
+            print("whole frame added to buffer for ongoing packet")
+            return {
+                "first_header_pointer": first_header_pointer,
+                "data_field": data_field,
+                "valid": True
+            }
+        else: # This means that the first 10 bytes (bytes 0 to 9) are the continuation 
+              # and end of the previous packet stored in the buffer. 
+              # Byte 10 is the beginning of the first new packet within this frame.
+            completed_packet = packet_buffer + data_field[:offset]
+            print("Reassembled split packet using buffer and FHP offset.")
+            parse_space_packet(completed_packet)
+            packet_buffer = b""
+            
+
+    packet_number = 1
+    while offset < len(data_field):
+        current_data = data_field[offset:]
+
+        if len(current_data) < 6 :
+            packet_buffer = current_data
+            print(f"Remaining bytes ({len(current_data)}) too short for header -> Saved to Buffer.")
             break
 
-        packet_header = int.from_bytes(packet[0:6], "big")
-
-        packet_length = packet_header & 0xFFFF
-        total_length = packet_length + 7
-
         print("===============================")
-        print(f"       SPACE PACKET #{counter}")
+        print(f"       SPACE PACKET {packet_number}")
         print("===============================")
-        counter += 1
 
-        if len(packet) < total_length:
-            print("Incomplete Space Packet")
+        result = parse_space_packet(current_data)
+
+
+        # if the packet is less than required it is a rest of previous one so save it to buffer
+        if result is None:
+            packet_buffer = current_data
+            print("Incomplete Space Packet -> Saved remaining bytes to Buffer.")
             break
 
-        space_packet = packet[:total_length]
+        # if the APID = 2047 then it's idle packet therefore don't save it into buffer
+        if result.get("is_idle"):
+            print("Skipping Idle Packet padding bytes..")
+            offset += result["total_packet_length"]
+            packet_buffer = b""
+            continue
 
-        print(f"Packet {i + 1}: {space_packet.hex()}")
+        offset += result["total_packet_length"]
+        packet_number += 1
 
-        offset += total_length
-        result = parse_space_packet(space_packet)
-##########################
-
-
-    validate_frame(frame)
-
-    return{
-        "first_header_pointer":first_header_pointer,
+    return {
+        "first_header_pointer": first_header_pointer,
         "data_field": data_field,
+        "valid": True
     }
 
-
-## i think here it should handel packet buffer
 
 
 def validate_frame(frame):
 
     data = frame[:-2]
-
     frame_fecf = frame[-2:]
-
     received_fecf = int.from_bytes(frame_fecf, "big")
-
     calculated_fecf = crc16(data)
 
     print("===============================")
-    if calculated_fecf == received_fecf:
-        
+    if calculated_fecf == received_fecf:    
         print("         VALID       ")
     else:
         print("         INVALID     ")
-
     print("===============================")    
     print(f"Calculated FECF: 0x{calculated_fecf:04X}")
     print(f"Received FECF:   0x{received_fecf:04X}")
+    return calculated_fecf == received_fecf
 
 
 def virtual_channel(vcid):

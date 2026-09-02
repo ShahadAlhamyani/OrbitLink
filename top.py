@@ -5,7 +5,6 @@ from report import print_iq_report
 from Analyzer import IQanalyzer
 from compare import compare
 
-# Version 6.3
 
 ##################################################
 ##################################################

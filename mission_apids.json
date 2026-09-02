@@ -19,7 +19,8 @@
                 "offset": 2,
                 "length": 2,
                 "type": "uint16",
-                "unit": "V"
+                "unit": "V",
+                "scale": 0.001
             }
         }
     },
@@ -60,6 +61,31 @@
                 "length": 1,
                 "type": "int8",
                 "unit": "deg"
+            }
+        }
+    },
+
+    "400": {
+        "name": "PAYLOAD_SENSORS",
+        "type": "telemetry",
+        "fields": {
+            "sensor_1": {
+                "offset": 0,
+                "length": 2,
+                "type": "uint16",
+                "unit": "mV"
+            },
+            "sensor_2": {
+                "offset": 2,
+                "length": 2,
+                "type": "uint16",
+                "unit": "mV"
+            },
+            "status_flags": {
+                "offset": 4,
+                "length": 2,
+                "type": "uint16",
+                "unit": "raw"
             }
         }
     }

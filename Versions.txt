@@ -52,7 +52,7 @@ AGC
 DC Offset
 IQ Imbalance
 
-
+run this from top.py
 -------------------------
 -------------------------
 -------------------------
@@ -92,12 +92,20 @@ VCID handling
 -------------------------
 ASM Detection 
 CADU synchronization
+Buffer for packets in TM/Space Packet
 
 
-Next Versions 
+Next Version 
 -------------------------
-under process
+TC
 
-Version 2.7
+
+run this from cadu.py
+
+
+
++++++++++++++++
+last Version
 -------------------------
 DSP integration
+need a run file to manage variable of dsp and ccsds

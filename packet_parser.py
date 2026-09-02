@@ -5,46 +5,59 @@ with open("mission_apids.json", "r") as file:
     apid_map = json.load(file)
 
 
-def parse_space_packet(packet):
-   
 
+def parse_space_packet(packet):
+
+
+    # check header | and if the packet is less it means 
+    # it is a rest of previous packet and will be saved in buffer
     if len(packet) < 6:
         return None
 
-    # Primary Header: 6 bytes
+    # primary Header: 6 bytes
     packet_identification = int.from_bytes(packet[0:2], "big")
     sequence_control      = int.from_bytes(packet[2:4], "big")
     packet_length_field   = int.from_bytes(packet[4:6], "big")
 
 
-    # Packet Identification
-    version     = (packet_identification >> 13) & 0x07
-    packet_type = (packet_identification >> 12) & 0x01
-    shf         = (packet_identification >> 11) & 0x01
-    apid        = packet_identification & 0x07FF
-    # print(f"type is {type(apid)}")
-
-
-    # Sequence Control
-    sequence_flags = (sequence_control >> 14) & 0x03
-    sequence_count = sequence_control & 0x3FFF
-
-    check_packet_loss(apid,sequence_count)
-
-    # CCSDS Packet Length
-    packet_data_length = packet_length_field + 1
-
-
-    # Check that complete packet exists
+    # CCSDS definition: packet_length_field = (packet_data_length - 1)
+    # so we add 1 to get the actual data length
+    packet_data_length  = packet_length_field + 1
     total_packet_length = 6 + packet_data_length
 
     if len(packet) < total_packet_length:
         return None
 
-    # Packet Data Field
+    packet_data = packet[6:total_packet_length]
+
+    # packet Identification
+    version     = (packet_identification >> 13) & 0x07
+    packet_type = (packet_identification >> 12) & 0x01
+    shf         = (packet_identification >> 11) & 0x01
+    apid        = packet_identification & 0x07FF
+    # print(f"type is {type(apid)}")
+         
+
+
+    # sequence Control
+    sequence_flags = (sequence_control >> 14) & 0x03
+    sequence_count = sequence_control & 0x3FFF
+
+    check_packet_loss(apid,sequence_count)
+
+    if apid ==  2047:
+            print("IDLE PACKET (Padding)")
+            return {
+                "apid": 2047,
+                "total_packet_length": total_packet_length,
+                "is_idle": True,
+            } 
+
+    # packet Data Field
     packet_data = packet[6:total_packet_length]
 
     apid_info = apid_map.get(str(apid))
+
 
     if apid_info is None:
         print(f"Unknown APID: {apid}")
@@ -66,7 +79,9 @@ def parse_space_packet(packet):
                 value = int.from_bytes(raw, "big")
 
             elif data_type == "uint16":
-                value = int.from_bytes(raw, "big")
+                scale = definition.get("scale", 1.0)
+                final_value = int.from_bytes(raw, "big")
+                value = final_value * scale
 
             elif data_type == "int8":
                 value = int.from_bytes(raw, "big", signed=True)    
@@ -86,7 +101,8 @@ def parse_space_packet(packet):
     print(f"sequence_count is         : {sequence_count}")
     print(f"packet_length_field is    : {packet_length_field}")
     print(f"packet_data_length is     : {packet_data_length}")
-    print(f"packet_data is            : {packet_data}")    
+    # print(f"packet_data is            : {packet_data}")  
+    print("packet_data is            :", packet_data.hex(" ").upper())  
 
 
     return {
@@ -99,6 +115,8 @@ def parse_space_packet(packet):
         "packet_length_field": packet_length_field,
         "packet_data_length": packet_data_length,
         "packet_data": packet_data,
+        "total_packet_length":total_packet_length,
+        "is_idle": False,
     }
 
 
@@ -116,6 +134,33 @@ def check_packet_loss(apid, sequence_count):
 
 # frame = bytes.fromhex(
 #        "00 64 C0 07 00 03 DE AD BE EF "
+# # )
+
+# # parse_space_packet(frame)
+# packet_A = bytes.fromhex(
+#     "00 64 C0 07 00 03 DE AD BE EF"
 # )
 
-# parse_space_packet(frame)
+# packet_B = bytes.fromhex(
+#     "00 64 C0 08 00 03 11 22 33 44"
+# )
+
+# packet_C = bytes.fromhex(
+#     "00 64 C0 09 00 03 AA BB CC DD"
+# )
+
+# part_B_1 = packet_B[:5]
+# part_B_2 = packet_B[5:]
+
+# frame1 = packet_A + part_B_1
+# frame2 = part_B_2 + packet_C
+
+# print("\n========== FRAME 1 ==========")
+# parse_space_packet(frame1)
+
+# print("BUFFER:", packet_buffer.hex())
+
+# print("\n========== FRAME 2 ==========")
+# parse_space_packet(frame2)
+
+# print("BUFFER:", packet_buffer.hex())
