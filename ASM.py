@@ -1,4 +1,4 @@
-from Transfer_frame import Transfer
+from tm_frame import Transfer_TM
 
 
 def detect_ASM(stream):
@@ -21,7 +21,7 @@ def detect_ASM(stream):
             frame = cadu[4:]  # Extract TM Frame (remove ASM)
 
             print("       Frame was sent      ")
-            Transfer(frame)
+            Transfer_TM(frame)
 
             #debug
             print("ASM position:", position)

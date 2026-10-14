@@ -1,0 +1,14 @@
+{
+    "1": {
+        "name": "SET_MODE",
+        "description": "Set satellite operating mode"
+    },
+    "2": {
+        "name": "START_PAYLOAD",
+        "description": "Start payload"
+    },
+    "3": {
+        "name": "STOP_PAYLOAD",
+        "description": "Stop payload"
+    }
+}

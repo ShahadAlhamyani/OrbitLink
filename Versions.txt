@@ -93,14 +93,28 @@ VCID handling
 ASM Detection 
 CADU synchronization
 Buffer for packets in TM/Space Packet
+telemetry_handler
 
-
-Next Version 
--------------------------
-TC
+TM side (DownLink) is DONE
 
 
 run this from cadu.py
+
+✅ Version 2.7
+-------------------------
+Transfer_TC
+command_handler 
+
+
+run this from Transfer_TC
+
+
+Version 2.8
+-------------------------
+interface
+FOP1
+FARM1
+CLCW
 
 
 

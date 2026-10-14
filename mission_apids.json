@@ -52,13 +52,13 @@
         "fields": {
             "roll": {
                 "offset": 0,
-                "length": 1,
+                "length": 2,
                 "type": "int8",
                 "unit": "deg"
             },
             "pitch": {
-                "offset": 1,
-                "length": 1,
+                "offset": 2,
+                "length": 2,
                 "type": "int8",
                 "unit": "deg"
             }
@@ -71,22 +71,62 @@
         "fields": {
             "sensor_1": {
                 "offset": 0,
-                "length": 2,
+                "length": 4,
                 "type": "uint16",
                 "unit": "mV"
             },
             "sensor_2": {
-                "offset": 2,
-                "length": 2,
+                "offset": 4,
+                "length": 4,
                 "type": "uint16",
                 "unit": "mV"
             },
             "status_flags": {
-                "offset": 4,
-                "length": 2,
+                "offset": 8,
+                "length": 4,
                 "type": "uint16",
                 "unit": "raw"
             }
         }
+    },
+
+    "500": {
+    "name": "PAYLOAD_SENSORS_2",
+    "type": "telemetry",
+    "fields": {
+        "sensor_1": {
+            "offset": 0,
+            "length": 4,
+            "type": "uint16",
+            "unit": "mV"
+        },
+        "sensor_2": {
+            "offset": 4,
+            "length": 4,
+            "type": "uint16",
+            "unit": "mV"
+        },
+        "sensor_3": {
+            "offset": 8,
+            "length": 4,
+            "type": "uint16",
+            "unit": "mV"
+        },
+        "sensor_4": {
+            "offset": 12,
+            "length": 4,
+            "type": "uint16",
+            "unit": "mV"
+        },
+        "status_flags": {
+            "offset": 16,
+            "length": 4,
+            "type": "uint16",
+            "unit": "raw"
+        }
+    }
     }
 }
+
+
+

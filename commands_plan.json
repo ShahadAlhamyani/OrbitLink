@@ -1,0 +1,14 @@
+[
+  {
+    "command_id": "CMD_01",
+    "description": "Turn On Camera Payload",
+    "bypass_flag": 0,
+    "payload_hex": "C11064C00000010105"
+  },
+  {
+    "command_id": "CMD_02",
+    "description": "Unlock FARM (BC Command)",
+    "bypass_flag": 1,
+    "payload_hex": "0000"
+  }
+]
