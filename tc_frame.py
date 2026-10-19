@@ -1,5 +1,3 @@
-# from space_packet import space_packet
-# from telecommand_handler import command_handler
 from fecf import crc16
 
 
@@ -63,6 +61,13 @@ class TC:
         self.frame_length          = (Primary_header >> 8) & 0x3ff
         self.frame_sequence_number = Primary_header & 0xff
 
+        command_type = None
+        control_type = None
+        command_type = classify_tc_frame(self.bypass_flag,self.control_flag)
+        if command_type == "Type_BC":
+            control_type = Control_Information(data_field)
+
+
         return {"version":self.version,
                 "bypass_flag":self.bypass_flag,
                 "control_flag":self.control_flag,
@@ -72,10 +77,62 @@ class TC:
                 "frame_length":self.frame_length,
                 "frame_sequence_number":self.frame_sequence_number,
                 "data_field":data_field,
-                "is_valid_frame": True
+                "is_valid_frame": True,
+                "command_type":command_type,
+                "control_type":control_type,
                 }        
 
-    
+
+#مؤقت
+Spacecraft_ID = "Shahad"
+def classify_tc_frame(bypass_flag,control_flag):
+
+    # # 4.1.2.5.2
+    # if frame.Spacecraft_ID != "Shahad":
+    #     return
+
+    # 4.1.2.3.3
+    if  bypass_flag == 0  and control_flag == 0:
+        # farm(command) it will compare ns with vr 
+        return "Type_AD"
+    elif bypass_flag == 0  and control_flag == 1:
+        return "Reserved for future application." 
+    elif bypass_flag == 1  and control_flag == 0: 
+        # farm(command) it will pass farm to be exacuted 
+        return "Type_BD"
+    elif bypass_flag == 1  and control_flag == 1: 
+        # farm(command) it will unlock farm and update vr manually
+        return "Type_BC"      
+
+
+# 4.1.3.3.1
+def Control_Information (data):
+
+    Command_Identifier = data[0:2]
+
+    if Command_Identifier[0:1] == b'\x00':
+        print("it's Unlock")
+        return {"command_type":"UNLOCK"}
+
+    elif Command_Identifier == b'\x82\x00':
+
+        # SET_VR
+        if len(data) < 3:
+            print("Invalid SET_VR command")
+            return
+            
+
+        VR = data[2]
+        print("SET_VR")
+        print("V(R) =", VR)
+        return {"command_type": "SET_VR",
+             "VR": VR }  
+
+        
+# # FDU buffer
+# fdu_buffers = {}
+
+
 def validate_frame(frame):
 
     data = frame[:-2]
@@ -83,16 +140,21 @@ def validate_frame(frame):
     received_fecf = int.from_bytes(frame_fecf, "big")
     calculated_fecf = crc16(data)
 
-    print("===============================")
-    if calculated_fecf == received_fecf:    
-        print("         VALID       ")
-    else:
-        print("         INVALID     ")
-    print("===============================")    
-    print(f"Calculated FECF: 0x{calculated_fecf:04X}")
-    print(f"Received FECF:   0x{received_fecf:04X}")
+    # print("===============================")
+    # if calculated_fecf == received_fecf:    
+    #     print("         VALID       ")
+    # else:
+    #     print("         INVALID     ")
+    # print("===============================")    
+    # print(f"Calculated FECF: 0x{calculated_fecf:04X}")
+    # print(f"Received FECF:   0x{received_fecf:04X}")
     # return calculated_fecf == received_fecf # temp
     return True
+
+
+
+
+
     
 # #case scenario test for pack and unpack is PASSED                 
 # tc = TC(
@@ -132,99 +194,3 @@ def validate_frame(frame):
 # print(tc.frame_length == decoded.frame_length)
 # print(tc.frame_sequence_number == decoded.frame_sequence_number)
 
-
-#-----------
-
-#------------
-
-    
-
-#     # 4.1.1
-#     Primary_header = int.from_bytes(frame[0:5], "big")
-#     data_field = frame[5:-2]
-#     CRC = frame[-2:]
-
-#     if control_flag == 0:
-#         complete_fdu = FDU(data_field, VCID)
-#         if complete_fdu is not None:
-#             packet = space_packet(complete_fdu)
-#             if packet is not None:
-#                 command = command_handler(packet)
-#                 if command is not None:
-#                     print("Command Executed:", command)
-
-#     elif bypass_flag == 1 and control_flag == 1:
-#         Control_Information(data_field)    # Unlock or Set V(R)
-
-
-# def Control_Information (data):
-
-#     Command_Identifier = data[0:2]
-
-#     if Command_Identifier == b'\x00\x00':
-#         print("it's Unlock")
-
-#     elif Command_Identifier == b'\x82\x00':
-
-#         # Set V(R)
-#         if len(data) < 3:
-#             print("Invalid Set V(R) command")
-#             return
-
-#         VR = data[2]
-
-#         print("Set V(R)")
-#         print("V(R) =", VR)
-# # FDU buffer
-# fdu_buffers = {}
-
-# #frame data unit
-# def FDU(data,vcid):
-
-#     if not data:
-#         print("Empty FDU")
-#         return None
-
-#     # Segment Header
-#     segment_header = data[0]
-
-#     sequence_flags = (segment_header >> 6) & 0b11
-#     map_id = segment_header & 0x3F
-
-#     # Remove Segment Header
-#     fdu_data = data[1:]
-
-#     # Combine VCID + MAP_ID for unique buffering
-#     buffer_key = (vcid, map_id)
-
-#     if sequence_flags == 0b11:  # Unsegmented
-#         return fdu_data
-
-#     elif sequence_flags == 0b01:  # First segment
-#         fdu_buffers[buffer_key] = fdu_data
-#         return None
-
-#     elif sequence_flags == 0b00:  # Continuation
-#         if buffer_key not in fdu_buffers:
-#             return None
-#         fdu_buffers[buffer_key] += fdu_data
-#         return None
-
-#     elif sequence_flags == 0b10:  # Last segment
-#         if buffer_key not in fdu_buffers:
-#             return None
-#         fdu_buffers[buffer_key] += fdu_data
-#         complete_fdu = fdu_buffers[buffer_key]
-#         del fdu_buffers[buffer_key]
-#         return complete_fdu
-
-
-
-
-
-# frame = bytes.fromhex(
-#     "0000000000"
-#     "C1 10 64 C0 00 00 01 01 05"
-#     "0000"
-# )
-# Transfer_TC(frame)

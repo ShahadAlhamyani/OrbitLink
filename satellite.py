@@ -1,14 +1,17 @@
 from tc_frame import TC
 from FARM1 import FARM1
 from CLCW import CLCW
+from space_packet import space_packet
+from telecommand_handler import telecommand_handler
+from TCBuffer import TCBuffer
 
 
 class Satellite:
     def __init__(self, name="CubeSat"):
         self.name = name
         self.frame = TC()
-        
         self.farm = FARM1()
+        self.buffer = TCBuffer()
         self.clcw = CLCW(
                 control_type=0,
                 clcw_version=0,
@@ -16,28 +19,51 @@ class Satellite:
                 cop=1,
                 VCID=0,
                 reserved=0,
-                No_RF_Available=0,
-                No_Bit_Lock=0,
+                No_RF_Available=0, # Physical Layer | Status of RF signal availability from the receiving system
+                No_Bit_Lock=0, # Physical Layer | Status of bit synchronization at the receiving layer
                 Reserved_2=0
             )    
 
 
-    def receive_tc(self, frame=None, is_buffer_available=True,
-        is_valid_frame=True, is_buffer_release=False,
-        is_clcw_time=False):
-        
-        flags = None
+    # Snapshot to send to clcw
+    def generate_clcw(self, virtual_channel_id=0):
+        # five of clcw variables are from FARM-1
+        self.clcw.Lockout = self.farm.lockout_flag
+        self.clcw.Wait = self.farm.wait_flag
+        self.clcw.Retransmit = self.farm.retransmit_flag
+
+        self.clcw.FARM_B_Counter = self.farm.FARM_B_counter
+        self.clcw.Report_Value = self.farm.VR
+
+        self.clcw.VCID = virtual_channel_id
+
+        return self.clcw.pack() 
+
+
+    def receive_tc(self, frame=None, is_buffer_release=False,is_clcw_time=False, auto_process=True):
+
+        is_valid_frame=True # Default: no CRC failure; E10/E11 have no frame
+        flags = None # same reason  E10, E11 does not have frame[flags]
 
         if frame is not None:
+            # Satellite → TC.unpack()
             frame_data = self.frame.unpack(frame)
-            
-            if frame_data["is_valid_frame"] is True:
+
+            is_valid_frame = frame_data["is_valid_frame"] # update its value from frame_data
+            if frame_data["is_valid_frame"] is True: # those flags determains the TC frame type
                 flags = {"control_flag": frame_data["control_flag"],
                         "bypass_flag":frame_data["bypass_flag"],
                         "frame_sequence_number":frame_data["frame_sequence_number"]}
+
+                control_info = frame_data["control_type"] # if it's control command its info will be saved and added later to (flags) 
+                
+                # not all frames contain control commands
+                # only update flags when control_info is available
+                if control_info is not None:
+                    flags.update(control_info)
             
-        elif is_buffer_release == True or is_clcw_time == True:
-            pass
+        elif is_buffer_release == True or is_clcw_time == True: # E10 or E11
+            pass # let it pass and self.farm.process_frame will process it 
         
         
         
@@ -45,71 +71,128 @@ class Satellite:
             print("[WARNING] NO FARME!") 
             return None   
 
+        # Get actual buffer availability
+        is_buffer_available = self.buffer.is_available()
+
         # Satellite → TC.unpack() → FARM1.process_frame()
-        farm_result = self.farm.process_frame(tc_frame=flags,is_buffer_available=is_buffer_available,
-            is_valid_frame = frame_data["is_valid_frame"],
-            is_buffer_release=is_buffer_release,
-            is_clcw_time=is_clcw_time)
+        farm_result = self.farm.process_frame(tc_frame = flags,is_buffer_available=is_buffer_available,
+            is_valid_frame=is_valid_frame,is_buffer_release=is_buffer_release,
+            is_clcw_time=is_clcw_time) # FARM1.process_frame = Satellite.receive_tc
             
-    
 
         if farm_result is None:
             print("[WARNING] NO FARM EVENT!")
             return None
 
-        # 1. Handle CLCW Event
-        if farm_result["Event"] == "E11":
+        event = farm_result["Event"]
+
+        # Handle CLCW Event
+        if event == "E11":
             return self.generate_clcw()
 
-        # 2. Check FARM Acceptance
-        ac = farm_result["action_result"]
 
-        if ac is None or ac["accepted"] == False:
+        # Check FARM Acceptance
+        accepted = farm_result["action_result"]
+
+        if accepted is None or accepted["accepted"] == False:
             return None
 
-        # 3. Frame Accepted
-        if ac["accepted"] == True:
-            # Continue to Space Packet Processing
-            pass
+        # Frame Accepted | First path | Store accepted FDU
+        if accepted["accepted"] is True:
+
+            data_field = frame_data["data_field"]
+            stored = self.buffer.store(data_field)
+
+            if stored:
+                print("[BUFFER] FDU stored successfully.")
+
+                # Automatically deliver to higher procedures
+                if auto_process:
+                    self.process_buffer()
+
+            else:
+                print(
+                    "[WARNING] Buffer unavailable. "
+                    "FDU not stored."
+                )
 
         return farm_result
-    
-        
+
+        # [Deferred — Before COP-1 Integration]:
+        # The current TCBuffer supports only one FDU and does not
+        # distinguish between Type-AD and Type-BD.
+        #
+        # Required improvements:
+        # - Separate AD and BD buffers, each with capacity for 3 FDUs.
+        # - Implement FIFO processing with BD priority.
+        # - Handle BD buffer overflow according to the selected V1 policy.
+        # - Verify E2/E10 behavior and complete Accepted Path Test #47.
+        #
+        # Resume after FOP-1 Unit Testing.
+
+    # Deliver buffered data to higher procedures
+    def process_buffer(self):
+
+        if self.buffer.is_available():
+            print("[BUFFER] Empty.")
+            return None
+
+        # Retrieve FDU and free storage
+        data_field = self.buffer.release()
+
+        print("[BUFFER] FDU released.")
+
+        # Notify FARM-1 when enough space becomes available
+        if (
+            self.farm.current_state == "S2"
+            and self.buffer.is_available()
+        ):
+            self.receive_tc(is_buffer_release=True)
+
+        # Process Space Packets
+        packets = space_packet(data_field)
+
+        if packets is not None:
+            command = telecommand_handler(packets)
+            return command
+
+        return None
+
 sat = Satellite()
-
-# Initial State
-sat.farm.VR = 0
-sat.farm.current_state = "S1"
-
-# TC Transfer Frame — 42 Bytes
 frame = bytes.fromhex(
-    "00 00 00 29 00" +      # Primary Header: Type-AD, N(S)=0
+    "00 00 00 29 05" +      # Primary Header: Type-AD, N(S)=0
     "00 " * 35    +        # Data Field مؤقت
     "00 00"               # FECF مؤقت
 )
+sat.farm.VR = 5
 
 result = sat.receive_tc(frame=frame)
 
-print("Result:", result)
-print("State:", sat.farm.current_state)
-print("V(R):", sat.farm.VR)
+print("FARM Result:", result)
+print("Buffer:", sat.buffer.data)
+
+sat.process_buffer()
+
+print("Buffer after release:", sat.buffer.data)    
+     
+# # Initial State
+# sat.farm.VR = 5
+# sat.farm.wait_flag =0
+# sat.farm.lockout_flag = 0
+# sat.farm.current_state = "S1"
+# sat.receive_tc(is_clcw_time=True)
+# result = sat.receive_tc(is_clcw_time=True)
+# print("CLCW:", hex(result))
+
+# print("Result:", result)
+# print("State:", sat.farm.current_state)
+# print("V(R):", sat.farm.VR)
+# print("Lockout Flag:", sat.farm.lockout_flag)
 
 
-    # # Snapshot
-    # def generate_clcw(self, virtual_channel_id=0):
 
-    #     self.clcw.Lockout = self.farm.lockout_flag
-    #     self.clcw.Wait = self.farm.wait_flag
-    #     self.clcw.Retransmit = self.farm.retransmit_flag
 
-    #     self.clcw.FARM_B_Counter = self.farm.FARM_B_counter
-    #     self.clcw.Report_Value = self.farm.VR
 
-    #     self.clcw.VCID = virtual_channel_id
-
-    #     return self.clcw.pack() 
-
-    
     # def get_split_packet_stream(self):
 
 

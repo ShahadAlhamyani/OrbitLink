@@ -1,7 +1,3 @@
-# from CLCW import parse_clcw
-# from tc_frame import Transfer_TC
-
-
 # Frame Acceptance Report Mechanism
 
 class FARM1:
@@ -41,30 +37,7 @@ class FARM1:
     
 
     # -----------------------------------------------------------------
-    # 2. CLCW Generation  delete after connecting the clcw
-    # -----------------------------------------------------------------
-    # def generate_clcw(self, virtual_channel_id=0):
-    #     return {
-    #         "control_word_type": 0,
-    #         "clcw_version_number": 0,
-    #         "status_field": 0,
-    #         "cop_in_effect": 1,
-    #         "virtual_channel_id": virtual_channel_id,
-    #         "reserved_flags": 0,
-    #         "flags": {
-    #             "no_rf_avail": 0,
-    #             "no_bit_lock": 0,
-    #             "lockout_flag": self.lockout_flag,
-    #             "wait_flag": self.wait_flag,
-    #             "retransmit_flag": self.retransmit_flag
-    #         },
-    #         "farm_b_counter": self.FARM_B_counter,
-    #         "reserved_spare": 0,
-    #         "report_value_VR": self.VR
-    #     }
-
-    # -----------------------------------------------------------------
-    # 3. Main Pipeline Process Frame
+    # Main Pipeline Process Frame
     # -----------------------------------------------------------------
     def process_frame(self, tc_frame=None, is_buffer_available=True, is_valid_frame=True, is_buffer_release=False, is_clcw_time=False):
         
@@ -177,7 +150,7 @@ class FARM1:
             if self.current_state in ["S1", "S2"]:
                 self.retransmit_flag = 0
                 #self.wait_flag = 0
-                self.VR = tc_frame["new_vr_value"]
+                self.VR = tc_frame["VR"]
             if self.current_state == "S2":
                 self.wait_flag = 0    
 
@@ -192,55 +165,55 @@ class FARM1:
 
 
 
-farm = FARM1()
+# farm = FARM1()
 
-# N(S) received frame
-# V(R) expected frame
+# # N(S) received frame
+# # V(R) expected frame
 
-# Setup |FARM-1 status prior to testing
-farm.VR = 255
-farm.pw = 4
-farm.nw = 4
-farm.current_state = "S1"
-farm.wait_flag = 0
-farm.retransmit_flag = 0
-farm.lockout_flag = 0
-farm.FARM_B_counter = 255
+# # Setup |FARM-1 status prior to testing
+# farm.VR = 255
+# farm.pw = 4
+# farm.nw = 4
+# farm.current_state = "S1"
+# farm.wait_flag = 0
+# farm.retransmit_flag = 0
+# farm.lockout_flag = 0
+# farm.FARM_B_counter = 255
 
 
-print("Before:")
-print("State:", farm.current_state)
-print("VR:", farm.VR)
-print("lockout_flag:",farm.lockout_flag)
-print("wait_flag:",farm.wait_flag)
-print("retransmit_flag:",farm.retransmit_flag)
+# print("Before:")
+# print("State:", farm.current_state)
+# print("VR:", farm.VR)
+# print("lockout_flag:",farm.lockout_flag)
+# print("wait_flag:",farm.wait_flag)
+# print("retransmit_flag:",farm.retransmit_flag)
 
-# Frame arrived at FARM-1 | Send Type-BD with N(S)=3 
-result = farm.process_frame(
-    tc_frame={
-        "frame_sequence_number": 255, # N(S)
-        "bypass_flag": 1,
-        "control_flag": 0,
-        # "lockout_flag": 1,
-        # "FARM_B_counter": 0, 
-        # "command_type": "SET_VR",
-        # "new_vr_value":20,
-    },
-   is_buffer_available=True
-    # is_valid_frame=True,
-    # is_buffer_release=True    
-)
+# # Frame arrived at FARM-1 | Send Type-BD with N(S)=3 
+# result = farm.process_frame(
+#     tc_frame={
+#         "frame_sequence_number": 255, # N(S)
+#         "bypass_flag": 1,
+#         "control_flag": 0,
+#         # "lockout_flag": 1,
+#         # "FARM_B_counter": 0, 
+#         # "command_type": "SET_VR",
+#         # "new_vr_value":20,
+#     },
+#    is_buffer_available=True
+#     # is_valid_frame=True,
+#     # is_buffer_release=True    
+# )
 
-print("\nAfter:")
-print("Result:", result)
-print("State:", farm.current_state)
-print("VR:", farm.VR)
-print("Wait_Flag:", farm.wait_flag)
-print("Retransmit_Flag:", farm.retransmit_flag)
-print("Lockout_Flag:", farm.lockout_flag) 
-print("FARM_B_counter:", farm.FARM_B_counter) 
+# print("\nAfter:")
+# print("Result:", result)
+# print("State:", farm.current_state)
+# print("VR:", farm.VR)
+# print("Wait_Flag:", farm.wait_flag)
+# print("Retransmit_Flag:", farm.retransmit_flag)
+# print("Lockout_Flag:", farm.lockout_flag) 
+# print("FARM_B_counter:", farm.FARM_B_counter) 
 
-# result = farm.generate_clcw()
+# # result = farm.generate_clcw()
 
-# print("CLCW Report:")
-# print(result)
+# # print("CLCW Report:")
+# # print(result)

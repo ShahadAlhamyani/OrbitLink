@@ -1,45 +1,10 @@
 import json
-from fecf import crc16
-from tc_frame import TC
 
-
-# هذه الدالة حاليًا هي فعليًا TC frame classifier أكثر من كونها Command Handler.
 with open("commands.json", "r") as file:
     COMMANDS = json.load(file)
 
-frame = TC()
 
-Spacecraft_ID = "Shahad"
-
-def command_handler(frame):
-
-
-    # 4.1.4.2.2 
-    if not validate_tc_frame(frame):
-        print("[Error: TC Frame CRC corrupt, Frame ignored")
-        return
-
-    # 4.1.2.5.2
-    if frame.Spacecraft_ID != "Shahad":
-        return
-
-    
-
-    # 4.1.2.3.3
-    if  frame.bypass_flag == 0  and frame.CCF == 0:
-        # farm(command) it will compare ns with vr 
-        return "Type-AD"
-    elif frame.bypass_flag == 0  and frame.CCF == 1:
-        return "Reserved for future application." 
-    elif frame.bypass_flag == 1  and frame.CCF == 0: 
-        # farm(command) it will pass farm to be exacuted 
-        return "Type-BD"
-    elif frame.bypass_flag == 1  and frame.CCF == 1: 
-        # farm(command) it will unlock farm and update vr manually
-        return "Type-BC"      
-
-
-def packet(packet): 
+def telecommand_handler(packet): 
 
     if packet is None:
         return None
@@ -75,12 +40,3 @@ def packet(packet):
         "command": command["name"],
         "arguments": packet_data[1:]
     }
-
-# def Type_AD(command):
-#     farm(command)
-
-def validate_tc_frame(frame):
-    # Standard TC CRC validation logic
-    data = frame[:-2]
-    received_crc = int.from_bytes(frame[-2:], "big")
-    return crc16(data) == received_crc
