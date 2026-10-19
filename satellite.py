@@ -5,6 +5,8 @@ from space_packet import space_packet
 from telecommand_handler import telecommand_handler
 from TCBuffer import TCBuffer
 
+# Satellite core components are connected and partially verified.
+# Pending: TC Buffer improvements and TM-CLCW integration.
 
 class Satellite:
     def __init__(self, name="CubeSat"):
