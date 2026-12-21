@@ -1,62 +1,93 @@
-# Satellite Communication System Simulationy
+# Satellite Communication System Simulation
 
-**Digital Signal Processing (DSP) & CCSDS Protocols**
+### Digital Signal Processing (DSP) & CCSDS Protocols
 
-A Python-based educational simulation of satellite communication systems, focusing on communication protocols, digital signal processing, software architecture, and system-level verification.
+A Python-based educational satellite communication system simulation focused on space communication protocols, digital signal processing, software architecture, and systematic engineering verification.
 
-The project consists of two independently implemented subsystems maintained within a single repository:
+The project explores different layers of satellite communication through two independently developed subsystems:
 
 - **CCSDS Protocol Simulation:** Protocol-level communication between a ground station and a satellite.
-- **Digital Signal Processing:** Signal generation, modulation, channel simulation, receiver processing, and digital data recovery.
+- **Digital Signal Processing (DSP):** Signal generation, modulation, channel simulation, receiver processing, and digital data recovery.
+
+Both subsystems are organized within a single modular repository.
 
 ## Table of Contents
 
+- [Project Objectives](#project-objectives)
 - [Project Status](#project-status)
 - [System Architecture](#system-architecture)
 - [Repository Structure](#repository-structure)
+- [Standards & Technical References](#standards--technical-references)
 - [CCSDS Protocol Simulation](#ccsds-protocol-simulation)
 - [Digital Signal Processing](#digital-signal-processing)
+- [Verification Plan](#verification-plan)
 - [Verification Results](#verification-results)
 - [Getting Started](#getting-started)
 - [Known Limitations](#known-limitations)
 - [Future Development](#future-development)
+- [Project Scope](#project-scope)
+
+---
+
+## Project Objectives
+
+- Understand satellite communication system architecture.
+- Study and implement selected CCSDS protocol specifications.
+- Implement binary packet and transfer frame processing.
+- Develop protocol state machines based on documented specifications.
+- Simulate closed-loop communication between a ground station and a satellite.
+- Explore digital modulation, synchronization, and signal recovery.
+- Develop modular and maintainable Python software.
+- Apply structured engineering verification and regression testing.
 
 ## Project Status
 
 | Component | Status |
 |---|---|
-| CCSDS Protocol Simulation | Verified |
-| COP-1 Closed Loop | Passed |
-| DSP Pipeline | Verified |
-| Digital Data Recovery | Passed |
-| Package Restructuring | Completed |
+| CCSDS Space Packet Processing | Implemented |
+| TC/TM Transfer Frame Processing | Implemented |
+| FOP-1 and FARM-1 | Implemented |
+| COP-1 Closed Loop | Verified |
+| Ground Station and Satellite Integration | Verified for selected scenarios |
+| CCSDS Verification Plan | 104 documented test cases |
+| DSP Main Pipeline | Verified |
+| Digital Data Recovery | Verified |
+| CCSDS Package Restructuring | Completed |
+| DSP Package Restructuring | Completed |
 | CCSDS–DSP Integration | Not Implemented |
 | V1.0.0 Release | In Preparation |
 
 ## System Architecture
 
+The system is divided into two major subsystems representing different layers of satellite communication.
+
 ```mermaid
 flowchart TD
-    A[Satellite Communication System Simulation]
-    A --> B[CCSDS Protocol Simulation]
-    A --> C[Digital Signal Processing]
-    B --> D[Ground Station]
-    B --> E[Satellite]
-    D <-->|Simulated Interface| E
-    C --> F[Transmitter]
-    F --> G[Channel Simulator]
-    G --> H[Receiver]
-    H --> I[Data Recovery and Analysis]
+    SYS[Satellite Communication System Simulation]
+
+    SYS --> CCSDS[CCSDS Protocol Simulation]
+    SYS --> DSP[Digital Signal Processing]
+
+    CCSDS --> GS[Ground Station]
+    CCSDS --> SAT[Satellite]
+
+    GS <-->|Simulated Communication Interface| SAT
+
+    DSP --> TX[Transmitter]
+    TX --> CH[Channel Simulator]
+    CH --> RX[Receiver]
+    RX --> AN[Data Recovery and Analysis]
 ```
 
-The CCSDS subsystem represents protocol-level communication, while the DSP subsystem represents signal-level communication.
+The CCSDS subsystem operates at the protocol level, while the DSP subsystem operates at the signal-processing level.
 
-Both subsystems currently operate independently. A unified end-to-end communication pipeline has not yet been implemented.
+Both subsystems currently operate independently. A unified end-to-end protocol and signal-processing pipeline has not yet been implemented.
 
 ## Repository Structure
 
 ```text
 DSP_Pipeline/
+│
 ├── CCSDS/
 │   ├── integration/
 │   ├── cop1/
@@ -85,14 +116,84 @@ DSP_Pipeline/
 │   ├── docs/
 │   └── top.py
 │
+├── docs/
+│   └── CCSDS_Verification_Plan.pdf
+│
 └── README.md
 ```
 
-The repository follows a modular architecture that separates components according to their engineering responsibilities.
+The repository follows a modular software architecture that separates components according to their engineering responsibilities.
+
+---
+
+## Standards & Technical References
+
+The CCSDS subsystem was developed using selected specifications and procedures defined in the Consultative Committee for Space Data Systems (CCSDS) Blue Books.
+
+These documents served as the technical foundation for binary data structures, protocol behavior, state machines, and communication procedures.
+
+### CCSDS Blue Books
+
+| Standard | Document | Implementation Scope |
+|---|---|---|
+| CCSDS 133.0-B | Space Packet Protocol | Primary Header, APID, Sequence Flags, Sequence Count, Packet Length, and selected sending-end procedures |
+| CCSDS 132.0-B | TM Space Data Link Protocol | TM Transfer Frame Primary Header, VCID, First Header Pointer, and frame processing |
+| CCSDS 232.0-B | TC Space Data Link Protocol | TC Transfer Frame Primary Header and CLCW structure |
+| CCSDS 232.1-B | Communications Operation Procedure-1 (COP-1) | FOP-1 and FARM-1 state machines, events, actions, and communication procedures |
+
+### Standards-Based Development
+
+The implementation process involved:
+
+1. Studying the relevant CCSDS specifications.
+2. Identifying protocol requirements and binary field structures.
+3. Translating selected requirements into Python logic.
+4. Designing state machines, events, and actions.
+5. Defining test procedures and expected results.
+6. Verifying individual components.
+7. Integrating components into communication subsystems.
+8. Testing end-to-end communication scenarios.
+
+### Additional References and Deferred Scope
+
+| Reference | Topic | Status |
+|---|---|---|
+| CCSDS 132.0-B | VCA Service / VCA SDU — Section 3.3.3 | Deferred |
+| CCSDS 132.0-B | Pseudo-Randomization / Unrandomization — Section 4.1.4.6 | Deferred |
+| CCSDS 714.0-B | SCPS Transport Protocol (SCPS-TP) | Outside current implementation |
+| RFC 5050 | Bundle Protocol Specification | Outside current implementation |
+
+Section references are retained from the project development documentation.
+
+### Official Publications
+
+- [Consultative Committee for Space Data Systems — CCSDS](https://ccsds.org/)
+- [RFC 5050 — Bundle Protocol Specification](https://www.rfc-editor.org/rfc/rfc5050)
+
+The project implements selected requirements from these references. Complete standards compliance is not claimed.
+
+---
 
 ## CCSDS Protocol Simulation
 
-The CCSDS subsystem simulates selected space communication protocols, including Telecommand (TC), Telemetry (TM), Space Packets, and Communications Operation Procedure-1 (COP-1).
+The CCSDS subsystem simulates selected communication protocols and procedures between a ground station and a satellite.
+
+It includes Telecommand (TC), Telemetry (TM), Space Packets, and Communications Operation Procedure-1 (COP-1).
+
+### Package Architecture
+
+| Package | Responsibility |
+|---|---|
+| integration | Ground Station, Satellite, and communication interface |
+| cop1/fop | FOP-1 events, actions, states, queues, alerts, and dispatching |
+| cop1/farm | FARM-1 state machine and TCBuffer |
+| cop1/procedures | Higher, Lower, and Management Procedures |
+| transfer_frames | TC/TM frame generation, processing, and FECF |
+| synchronization | ASM detection and CADU extraction |
+| space_packets | Space Packet processing and command/telemetry handling |
+| config | APID databases and mission configuration |
+| tests | Component and integration-related tests |
+| run.py | Main execution entry point |
 
 ### Implemented Components
 
@@ -100,7 +201,7 @@ The CCSDS subsystem simulates selected space communication protocols, including 
 |---|---|
 | Ground Station | Ground-side communication endpoint |
 | Satellite | Space-side communication endpoint |
-| Communication Interface | Simulated data exchange |
+| Communication Interface | Simulated data exchange between endpoints |
 | FOP-1 | Frame Operation Procedure-1 |
 | FARM-1 | Frame Acceptance and Reporting Mechanism-1 |
 | CLCW | Communications Link Control Word |
@@ -110,7 +211,7 @@ The CCSDS subsystem simulates selected space communication protocols, including 
 | TCBuffer | Temporary storage of accepted FDUs |
 | TC Transfer Frames | Telecommand frame generation and processing |
 | TM Transfer Frames | Telemetry frame generation and processing |
-| FECF | Frame error detection |
+| FECF | Frame Error Control Field |
 | ASM | Attached Sync Marker detection |
 | CADU | Channel Access Data Unit processing |
 | Space Packets | Packet generation, parsing, and handling |
@@ -120,6 +221,7 @@ The CCSDS subsystem simulates selected space communication protocols, including 
 
 ```mermaid
 flowchart TD
+
     subgraph GS[Ground Station - Uplink]
         M[Management Procedures] --> FOP[FOP-1]
         H[Higher Procedures] --> FOP
@@ -127,7 +229,7 @@ flowchart TD
         L --> TC[TC Transfer Frame]
     end
 
-    TC --> INT[Communication Interface]
+    TC --> INT[Simulated Communication Interface]
 
     subgraph SAT[Satellite]
         RX[TC Frame Processing] --> FARM[FARM-1]
@@ -155,35 +257,65 @@ flowchart TD
 
 ### TC Uplink
 
-The telecommand transmission path includes:
+The Telecommand uplink transfers command data from the ground station to the satellite.
 
-1. AD Service initialization.
+The verified AD transmission path includes:
+
+1. AD Service initialization through Management Procedures.
 2. FDU submission through Higher Procedures.
 3. FOP-1 event and state processing.
-4. TC Transfer Frame generation.
+4. TC Transfer Frame generation through Lower Procedures.
 5. Frame transmission through the communication interface.
-6. FARM-1 frame acceptance.
-7. FDU storage and release through TCBuffer.
-8. Space Packet processing and telecommand handling.
+6. TC Transfer Frame decoding at the satellite.
+7. FARM-1 frame acceptance.
+8. FDU storage and release through TCBuffer.
+9. Space Packet processing and telecommand handling.
+
+Additional development tests cover BD transmission and BC control commands, including UNLOCK and SET V(R).
 
 ### TM Downlink
 
-The telemetry return path includes:
+The Telemetry downlink transfers telemetry and communication status information from the satellite to the ground station.
+
+The verified CLCW return path includes:
 
 1. CLCW generation.
 2. TM Transfer Frame generation.
-3. CADU transmission.
-4. ASM detection and CADU extraction.
-5. TM Transfer Frame processing.
-6. FECF validation.
-7. CLCW extraction.
-8. FOP-1 processing and positive confirmation.
+3. CADU generation and transmission.
+4. ASM detection.
+5. CADU extraction.
+6. TM Transfer Frame processing.
+7. FECF validation.
+8. CLCW extraction and delivery to FOP-1.
+9. Positive confirmation of the transmitted FDU.
 
-Together, these paths demonstrate the verified COP-1 closed-loop AD communication scenario.
+Additional development tests cover telemetry packet delivery and idle packet handling.
+
+### COP-1 Protocol Logic
+
+The implementation includes selected scenarios involving:
+
+- FOP-1 and FARM-1 state machines.
+- Event detection and action execution.
+- State transitions.
+- AD, BD, and BC communication procedures.
+- Wait Queue and Sent Queue management.
+- Sliding window processing.
+- Sequence number management.
+- Acknowledgment and retransmission logic.
+- Transmission limits and timer-related events.
+- CLCW generation and processing.
+- Management directives.
+- Lower Layer responses.
+- Wait, Lockout, and Retransmit flags.
+
+Together, the uplink and downlink paths demonstrate a verified COP-1 closed-loop AD communication scenario.
+
+---
 
 ## Digital Signal Processing
 
-The DSP subsystem simulates the digital communication chain, from input data transmission to receiver-side data recovery.
+The DSP subsystem simulates the signal-processing stages of a digital communication system, from input data transmission to receiver-side data recovery.
 
 ### Signal Processing Architecture
 
@@ -199,9 +331,26 @@ flowchart TD
     DATA --> CMP
 ```
 
-### Implemented Components
+### Package Architecture
 
-| Category | Available Components |
+| Package | Responsibility |
+|---|---|
+| transmitter | Modulation and transmit pulse shaping |
+| channel | Communication channel simulation |
+| receiver | Receiver filtering and demodulation |
+| synchronization | Carrier, clock, phase, and Doppler processing |
+| equalization | Adaptive equalization |
+| analysis | Signal analysis, data comparison, and reporting |
+| utilities | Data reading, IQ generation, and execution tracing |
+| data | Simulation input files |
+| outputs | Reports, IQ data, and signal visualizations |
+| tests | Isolated component tests |
+| docs | Development notes and version history |
+| top.py | Main execution entry point |
+
+### Available Processing Components
+
+| Category | Components |
 |---|---|
 | Transmitter | Modulator, GMSK Modulator, TX RRC Filter |
 | Channel | Channel Simulator |
@@ -211,11 +360,11 @@ flowchart TD
 | Analysis | IQ Analysis, Data Comparison, DSP Reporting |
 | Utilities | Stream Reader, IQ Generation, Trace Logger |
 
-The architecture represents the available processing components. It does not imply that every component is enabled or independently verified in the current execution path.
+The architecture describes the available processing components. It does not imply that every component is enabled or independently verified in the current execution path.
 
-### Signal Analysis
+### Signal Analysis and Visualization
 
-The project includes signal visualization and analysis artifacts.
+The project includes signal analysis artifacts generated during previous development stages.
 
 #### Constellation Diagram
 
@@ -233,9 +382,132 @@ The project includes signal visualization and analysis artifacts.
 
 ![Waterfall Diagram](DSP/outputs/Waterfall.png)
 
-Additional output files are available in `DSP/outputs/`, including IQ data, execution traces, and DSP reports.
+### Additional Output Files
 
-These visualizations are preserved results from previous simulation runs.
+| File | Description |
+|---|---|
+| dsp_report.txt | DSP execution report |
+| iq_output_final_result.txt | IQ output data |
+| traced_iq_output.txt | Recorded IQ execution trace |
+
+These files are available in the [DSP Outputs](DSP/outputs/) directory.
+
+The existing visualization and IQ artifacts were preserved during package restructuring. The DSP report was updated during the latest regression test.
+
+---
+
+## Verification Plan
+
+A structured verification plan was maintained throughout the development of the CCSDS subsystem.
+
+The plan documents selected protocol requirements, binary structures, state transitions, communication procedures, and system integration scenarios.
+
+### Verification Methodology
+
+Each test case includes:
+
+- Test ID.
+- File Name.
+- Class or Method.
+- Test Objective.
+- Test Procedure.
+- Expected Results.
+- Test Status.
+
+Testing was conducted at multiple levels, including component-level verification, protocol state machine verification, subsystem integration, and end-to-end communication testing.
+
+### Verification Summary
+
+| Test Category | Test IDs | Test Cases | Recorded Status |
+|---|---|---:|---|
+| Space Packet Protocol | 1–3 | 3 | PASSED |
+| TM Transfer Frames and Packet Processing | 4–22 | 19 | PASSED |
+| FARM-1 State Machine and CLCW | 23–39 | 17 | PASSED |
+| Satellite, CLCW and TCBuffer Integration | 40–47 | 8 | PASSED |
+| FOP-1 Events and State Machine | 48–97 | 50 | PASSED |
+| End-to-End TC Uplink | 98–101 | 4 | PASSED |
+| End-to-End TM Downlink | 102–103 | 2 | PASSED |
+| COP-1 Closed Loop | 104 | 1 | PASSED |
+| **Total** | **1–104** | **104** | **PASSED** |
+
+### Verification Coverage
+
+The documented test cases cover selected scenarios involving:
+
+**Space Packet Protocol**
+
+- Primary Header parsing.
+- APID and Sequence Count extraction.
+- Packet length validation.
+- Invalid and incomplete packets.
+
+**TM Transfer Frames**
+
+- Primary Header extraction.
+- FECF validation.
+- Virtual Channel frame loss detection.
+- Counter rollover.
+- Idle frame handling.
+- Packet buffering.
+- Packet segmentation and reassembly.
+
+**FARM-1**
+
+- Expected and unexpected AD frames.
+- Positive and negative acceptance windows.
+- Wait and Lockout states.
+- BD frame processing.
+- UNLOCK and SET V(R) control commands.
+- Buffer availability and release.
+- CLCW generation.
+- Counter rollover.
+
+**FOP-1**
+
+- CLCW event processing.
+- Positive confirmation.
+- State transitions.
+- Wait Queue and Sent Queue management.
+- Retransmission scenarios.
+- Transmission limits.
+- Timer expiration events.
+- AD Service initialization, termination, suspension, and resumption.
+- Management directives.
+- Lower Layer responses.
+
+**System Integration**
+
+- AD and BD Telecommand uplink.
+- BC UNLOCK and SET V(R) commands.
+- TM downlink.
+- CADU transmission and reception.
+- Telemetry packet delivery.
+- CLCW processing.
+- Complete COP-1 AD transmission and acknowledgment cycle.
+
+### Full Verification Documentation
+
+The complete verification plan includes detailed test procedures, expected results, recorded statuses, and CCSDS technical references.
+
+[View CCSDS Standards & Verification Plan (PDF)](docs/CCSDS_Verification_Plan.pdf)
+
+### Verification Status
+
+The 104 test cases represent recorded verification results accumulated throughout development.
+
+They do not represent 104 newly executed regression tests following package restructuring.
+
+The latest regression verification successfully reran:
+
+- COP-1 Closed Loop.
+- Ground Station standalone test.
+- DSP main execution pipeline.
+
+The legacy FOP-1 standalone test requires adaptation to the updated Lower Procedures interface.
+
+Test case 8 also contains a documented limitation concerning APID handling across different Virtual Channels.
+
+---
 
 ## Verification Results
 
@@ -245,75 +517,136 @@ Both subsystems were independently tested following package restructuring.
 
 The integrated test successfully demonstrated the transmission and acknowledgment of an AD Transfer Frame.
 
-| Verification | Result |
+| Verification Parameter | Result |
 |---|---|
-| AD Service Initialization | Passed |
-| TC Frame Transmission | Passed |
-| FARM-1 Frame Acceptance | Passed |
-| TCBuffer Processing | Passed |
-| Telecommand Processing | Passed |
-| CADU Reception | Passed |
-| ASM Detection | Passed |
-| FECF Validation | Passed |
-| CLCW Processing | Passed |
-| Positive Confirmation | Passed |
+| AD Service Initialization | PASSED |
+| FDU Submission | PASSED |
+| TC Frame Generation | PASSED |
+| TC Frame Transmission | PASSED |
+| FARM-1 Frame Acceptance | PASSED |
+| TCBuffer Processing | PASSED |
+| Telecommand Processing | PASSED |
+| TM Frame and CADU Transmission | PASSED |
+| ASM Detection | PASSED |
+| FECF Validation | PASSED |
+| CLCW Reception | PASSED |
+| FOP-1 Positive Confirmation | PASSED |
 
-Final COP-1 variables:
+#### Execution Trace
 
 ```text
-V(S): 1
-V(R): 1
-NN(R): 1
-Sent Queue: [None, None, None, None]
-AD_Out_Flag: Ready
-FOP State: S1
+[Management] Initiate AD Service
+[FOP] Event: E23
+[Higher] Transfer Request | AD
+[FOP] Event: E19
+[Lower] Transmit AD | N(S): 0
+[Satellite] TC Frame Received
+[FARM] Event: E1
+[FARM] TC Frame Accepted
+[TCBuffer] FDU stored successfully
+[TCBuffer] FDU released
+[Lower] Response | AD_Accept
+[FOP] Event: E41
+[FARM] Event: E11
+[Satellite] Transmit TM
+[GroundStation] CADU Received
+[ASM] Detected
+[FECF] Validation Passed
+[GroundStation] CLCW Received
+[FOP] Event: E2
+[Higher] Positive Confirm
+```
 
+The trace above summarizes the verified execution path.
+
+#### Final COP-1 Variables
+
+| Variable | Final Value |
+|---|---|
+| V(S) | 1 |
+| V(R) | 1 |
+| NN(R) | 1 |
+| Sent Queue | Empty |
+| AD_Out_Flag | Ready |
+| FOP State | S1 |
+| Received CLCW | 0x01000001 |
+| TM FECF | 0x1054 |
+
+```text
 [TEST] COP-1 Closed Loop PASSED
 ```
 
-### CCSDS — Ground Station Test
+### CCSDS — Ground Station Standalone Test
 
-The standalone Ground Station test successfully generated and decoded an AD Transfer Frame.
+The Ground Station test successfully generated and decoded an AD Transfer Frame.
 
-```text
-TC Frame: 00010009051122338f81
-Total Length: 10 bytes
-Frame Sequence Number: 5
-Command Type: Type_AD
-FECF Match: True
-```
+| Parameter | Result |
+|---|---|
+| TC Frame | 00010009051122338f81 |
+| Output Type | bytes |
+| Total Length | 10 bytes |
+| Frame Sequence Number | 5 |
+| Spacecraft ID | 1 |
+| VCID | 0 |
+| Command Type | Type_AD |
+| Valid Frame | True |
+| FECF Match | True |
 
 ### DSP — Data Recovery
 
-The DSP pipeline successfully recovered the original digital input without errors in the tested scenario.
+The DSP main pipeline successfully recovered the original digital input without errors in the tested scenario.
+
+#### Original Data
 
 ```text
-Original Data:
-AA AA AA AA 0C 1A C0 2F 00 07
-
-Recovered Data:
 AA AA AA AA 0C 1A C0 2F 00 07
 ```
+
+#### Recovered Data
+
+```text
+AA AA AA AA 0C 1A C0 2F 00 07
+```
+
+#### Verification Results
 
 | Parameter | Result |
 |---|---|
 | Original Data Length | 10 bytes |
 | Recovered Data Length | 10 bytes |
 | Compared Bits | 80 |
+| Matching Bits | 80 |
 | Bit Errors | 0 |
 | Observed BER | 0% |
 | Clock Recovery Input | 160 |
 | Clock Recovery Output | 40 |
 | Estimated Carrier Frequency (logged value) | 119.70995 |
 | Data Comparison | Identical |
-| DSP Report Generation | Passed |
+| DSP Report Generation | PASSED |
 
 ```text
+========== COMPARISON ==========
+
 ORIGINAL DATA == RECOVERED DATA
 VERSION 2 VERIFIED
 ```
 
-The observed BER applies only to the executed test and does not represent a statistical evaluation of communication performance.
+The observed BER of 0% applies only to the executed 80-bit test and does not establish statistical communication performance across different channel conditions.
+
+### Post-Restructuring Regression Summary
+
+| Subsystem | Test | Status |
+|---|---|---|
+| CCSDS | COP-1 Closed Loop | PASSED |
+| CCSDS | Ground Station Standalone | PASSED |
+| CCSDS | Legacy FOP-1 Standalone | Deferred |
+| DSP | Main Signal Processing Pipeline | PASSED |
+| DSP | Original vs. Recovered Data | PASSED |
+| DSP | Report Generation | PASSED |
+| DSP | Isolated Component Tests | Not Rerun |
+| DSP | Visualization Regeneration | Not Verified |
+
+---
 
 ## Getting Started
 
@@ -325,7 +658,9 @@ The observed BER applies only to the executed test and does not represent a stat
 - Matplotlib
 - CommPy
 
-The simulations were tested using the existing Python virtual environment. Exact dependency versions and clean-environment installation have not yet been verified.
+The project was tested using an existing Python virtual environment.
+
+Exact dependency versions and installation in a clean environment have not yet been verified.
 
 ### Run CCSDS Simulation
 
@@ -372,35 +707,76 @@ ORIGINAL DATA == RECOVERED DATA
 VERSION 2 VERIFIED
 ```
 
+DSP output files are stored in:
+
+```text
+DSP/outputs/
+```
+
+---
+
 ## Known Limitations
 
-### CCSDS
+### CCSDS Protocol Simulation
 
-- The implementation covers selected CCSDS protocol behavior and does not establish full standards compliance.
-- The verified COP-1 closed-loop scenario does not establish exhaustive coverage of all state transitions, retransmission scenarios, timeouts, recovery mechanisms, and queue boundary conditions.
-- The legacy standalone FOP-1 test requires adaptation to the updated Lower Procedures interface.
-- APID-based packet handling requires further review where APIDs are reused across Virtual Channels.
-- Communication between the ground station and satellite is simulated through software interfaces.
+| Limitation | Description |
+|---|---|
+| Standards Coverage | Selected CCSDS requirements are implemented. Full standards compliance has not been established. |
+| COP-1 Coverage | The documented tests cover selected state transitions and communication scenarios, rather than exhaustive combinations of events and states. |
+| Regression Coverage | All 104 historical test cases have not been rerun following package restructuring. |
+| Legacy FOP-1 Test | The standalone test requires adaptation to the updated Lower Procedures interface, including the required send_tc_callback argument. |
+| APID and VCID Handling | APID-based segment handling requires further review when identical APIDs occur across different Virtual Channels. |
+| FARM-B Counter Verification | The historical internal counter rollover test does not independently establish correct transmitted CLCW counter behavior in every scenario. |
+| VCA Service | VCA Service and VCA SDU processing remain deferred. |
+| Randomization | Pseudo-randomization and unrandomization remain deferred. |
+| Communication Interface | Communication is simulated through software interfaces rather than physical communication hardware. |
 
-### DSP
+### Digital Signal Processing
 
-- The latest regression test verifies successful recovery of a single 80-bit input sequence.
-- Statistical BER performance across different channel conditions has not been established.
-- Independent verification and activation of every available DSP component have not been established by the latest main pipeline test.
-- Existing signal visualizations were preserved but were not regenerated during the latest regression test.
-- Isolated DSP tests were not rerun during the latest package restructuring verification.
+| Limitation | Description |
+|---|---|
+| Performance Evaluation | The latest regression verifies successful recovery of a single 80-bit input sequence. |
+| BER Evaluation | Statistical BER performance across different channel conditions has not been established. |
+| Component Activation | The presence of DSP modules does not establish that every component is enabled in the current execution path. |
+| Component Verification | Independent verification of every available processing component has not been established by the latest regression. |
+| Isolated Tests | Isolated component tests were preserved but not rerun during the latest regression. |
+| Signal Visualizations | Existing visualizations were preserved but not regenerated during the latest regression. |
+| Physical Communication | The DSP subsystem is a software simulation rather than a verified physical RF communication link. |
 
 ### Overall System
 
 - CCSDS and DSP currently operate independently.
 - End-to-end integration between protocol processing and signal processing has not been implemented.
 - Physical RF hardware, antennas, and operational satellite communication are outside the current implementation.
-- Exhaustive regression testing and clean-environment installation remain unverified.
+- Complete regression testing remains unverified.
+- Clean-environment installation and reproducible dependency management require further verification.
+
+---
 
 ## Future Development
 
-Future development priorities will be defined following the architecture review and CCSDS–DSP integration feasibility assessment.
+Future development priorities will be finalized following the architecture review and CCSDS–DSP integration feasibility assessment.
+
+Potential development areas include:
+
+- CCSDS and DSP end-to-end integration.
+- Extended protocol verification.
+- Automated regression testing.
+- Additional CCSDS protocol requirements.
+- Statistical DSP performance evaluation.
+- Reproducible dependency management.
+- Further software architecture improvements.
+
+These areas represent potential development directions rather than completed features or committed release requirements.
+
+---
 
 ## Project Scope
 
-This project is intended for educational and engineering simulation purposes. It is not a flight-qualified implementation or a complete operational implementation of CCSDS standards.
+This project is intended for educational and engineering simulation purposes.
+
+Its primary focus is understanding satellite communication protocols, digital signal processing, software architecture, standards-based development, and systematic verification.
+
+The implementation is not flight-qualified and is not intended to communicate with an operational satellite.
+
+Successful verification of selected scenarios does not establish complete CCSDS standards compliance or operational communication system performance.
