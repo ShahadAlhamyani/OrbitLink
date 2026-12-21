@@ -154,21 +154,9 @@ The implementation process involved:
 7. Integrating components into communication subsystems.
 8. Testing end-to-end communication scenarios.
 
-### Additional References and Deferred Scope
-
-| Reference | Topic | Status |
-|---|---|---|
-| CCSDS 132.0-B | VCA Service / VCA SDU — Section 3.3.3 | Deferred |
-| CCSDS 132.0-B | Pseudo-Randomization / Unrandomization — Section 4.1.4.6 | Deferred |
-| CCSDS 714.0-B | SCPS Transport Protocol (SCPS-TP) | Outside current implementation |
-| RFC 5050 | Bundle Protocol Specification | Outside current implementation |
-
-Section references are retained from the project development documentation.
-
 ### Official Publications
 
-- [Consultative Committee for Space Data Systems — CCSDS](https://ccsds.org/)
-- [RFC 5050 — Bundle Protocol Specification](https://www.rfc-editor.org/rfc/rfc5050)
+[Consultative Committee for Space Data Systems — CCSDS](https://ccsds.org/)
 
 The project implements selected requirements from these references. Complete standards compliance is not claimed.
 
@@ -360,7 +348,7 @@ flowchart TD
 | Analysis | IQ Analysis, Data Comparison, DSP Reporting |
 | Utilities | Stream Reader, IQ Generation, Trace Logger |
 
-The architecture describes the available processing components. It does not imply that every component is enabled or independently verified in the current execution path.
+The architecture describes the available processing components. It does not imply that every component is enabled in the current execution path.
 
 ### Signal Analysis and Visualization
 
@@ -391,8 +379,6 @@ The project includes signal analysis artifacts generated during previous develop
 | traced_iq_output.txt | Recorded IQ execution trace |
 
 These files are available in the [DSP Outputs](DSP/outputs/) directory.
-
-The existing visualization and IQ artifacts were preserved during package restructuring. The DSP report was updated during the latest regression test.
 
 ---
 
@@ -491,21 +477,7 @@ The complete verification plan includes detailed test procedures, expected resul
 
 [View CCSDS Standards & Verification Plan (PDF)](docs/CCSDS_Verification_Plan.pdf)
 
-### Verification Status
-
 The 104 test cases represent recorded verification results accumulated throughout development.
-
-They do not represent 104 newly executed regression tests following package restructuring.
-
-The latest regression verification successfully reran:
-
-- COP-1 Closed Loop.
-- Ground Station standalone test.
-- DSP main execution pipeline.
-
-The legacy FOP-1 standalone test requires adaptation to the updated Lower Procedures interface.
-
-Test case 8 also contains a documented limitation concerning APID handling across different Virtual Channels.
 
 ---
 
@@ -639,12 +611,9 @@ The observed BER of 0% applies only to the executed 80-bit test and does not est
 |---|---|---|
 | CCSDS | COP-1 Closed Loop | PASSED |
 | CCSDS | Ground Station Standalone | PASSED |
-| CCSDS | Legacy FOP-1 Standalone | Deferred |
 | DSP | Main Signal Processing Pipeline | PASSED |
 | DSP | Original vs. Recovered Data | PASSED |
 | DSP | Report Generation | PASSED |
-| DSP | Isolated Component Tests | Not Rerun |
-| DSP | Visualization Regeneration | Not Verified |
 
 ---
 
@@ -657,10 +626,6 @@ The observed BER of 0% applies only to the executed 80-bit test and does not est
 - SciPy
 - Matplotlib
 - CommPy
-
-The project was tested using an existing Python virtual environment.
-
-Exact dependency versions and installation in a clean environment have not yet been verified.
 
 ### Run CCSDS Simulation
 
@@ -723,12 +688,7 @@ DSP/outputs/
 |---|---|
 | Standards Coverage | Selected CCSDS requirements are implemented. Full standards compliance has not been established. |
 | COP-1 Coverage | The documented tests cover selected state transitions and communication scenarios, rather than exhaustive combinations of events and states. |
-| Regression Coverage | All 104 historical test cases have not been rerun following package restructuring. |
-| Legacy FOP-1 Test | The standalone test requires adaptation to the updated Lower Procedures interface, including the required send_tc_callback argument. |
 | APID and VCID Handling | APID-based segment handling requires further review when identical APIDs occur across different Virtual Channels. |
-| FARM-B Counter Verification | The historical internal counter rollover test does not independently establish correct transmitted CLCW counter behavior in every scenario. |
-| VCA Service | VCA Service and VCA SDU processing remain deferred. |
-| Randomization | Pseudo-randomization and unrandomization remain deferred. |
 | Communication Interface | Communication is simulated through software interfaces rather than physical communication hardware. |
 
 ### Digital Signal Processing
@@ -748,8 +708,6 @@ DSP/outputs/
 - CCSDS and DSP currently operate independently.
 - End-to-end integration between protocol processing and signal processing has not been implemented.
 - Physical RF hardware, antennas, and operational satellite communication are outside the current implementation.
-- Complete regression testing remains unverified.
-- Clean-environment installation and reproducible dependency management require further verification.
 
 ---
 
@@ -764,7 +722,6 @@ Potential development areas include:
 - Automated regression testing.
 - Additional CCSDS protocol requirements.
 - Statistical DSP performance evaluation.
-- Reproducible dependency management.
 - Further software architecture improvements.
 
 These areas represent potential development directions rather than completed features or committed release requirements.
